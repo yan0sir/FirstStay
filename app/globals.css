@@ -244,3 +244,20 @@ html[data-intro="play"] .page-veil { display: none; }
     radial-gradient(var(--r), #0000 97%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)),
     linear-gradient(#000 0 0) content-box;
 }
+
+/* "( book now )": the parenthesised link from the editorial references */
+.paren-link {
+  display: inline-flex; align-items: center; gap: .6rem;
+  font-family: var(--font-display); font-style: italic; font-size: 1.25rem; color: var(--color-velvet);
+}
+.paren-link::before { content: "("; transition: transform .5s var(--ease-soft); }
+.paren-link::after { content: ")"; transition: transform .5s var(--ease-soft); }
+.paren-link:hover::before { transform: translateX(-5px); }
+.paren-link:hover::after { transform: translateX(5px); }
+.on-dark .paren-link { color: var(--color-timeless); }
+
+/* Film strip sprocket holes */
+.sprockets { height: 9px; background: repeating-linear-gradient(90deg, var(--color-timeless) 0 12px, transparent 12px 26px); opacity: .85; border-radius: 2px; }
+
+/* Scalloped cartouche frame */
+.scallop { -webkit-mask: url(/brand/scallop-mask.svg) center / contain no-repeat; mask: url(/brand/scallop-mask.svg) center / contain no-repeat; }

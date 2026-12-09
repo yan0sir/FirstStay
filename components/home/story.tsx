@@ -1,41 +1,132 @@
 "use client";
 
+import Image from "next/image";
 import { motion, useReducedMotion, useScroll } from "motion/react";
 import { useRef } from "react";
 import { useBooking, useStaySummary, GuestStepper } from "../booking/booking";
 import { Illustration, KeyReveal } from "../illustration";
 import { OvalPattern } from "../brand";
 import { SectionHead } from "../section-head";
-import { Reveal, ScrollWord, SplitLines } from "../motion";
-import { ArrowRight, BrandIcon, Calendar } from "../icons";
+import { Parallax, Reveal, ScrollWord, SplitLines, Unmask } from "../motion";
+import { BrandIcon, Calendar } from "../icons";
 
 const statement =
-  "We look after four homes in Dubai the way we would want to be looked after: fresh hotel linen, a stocked kitchen, fast Wi-Fi and someone on call at any hour. Your key is ready before you land.";
+  "We look after four homes in Dubai the way we would want to be looked after: fresh hotel linen, a stocked kitchen, fast Wi-Fi and someone on call at any hour.";
 
-/** N° 01: the welcome. Peony illustration + a statement whose words brighten with the scroll. */
+/**
+ * The welcome, laid out like a hotel brochure: a centred note, then a large photograph with a
+ * braced label, a giant pale word with a small photo set into it, and a hand-drawn arrow that
+ * leads from a line of italic to a postage stamp.
+ */
 export function Statement() {
   const ref = useRef<HTMLParagraphElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.85", "end 0.45"] });
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.85", "end 0.5"] });
   const words = statement.split(" ");
   return (
-    <section aria-label="Welcome to FirstStay" className="section-y relative">
-      <div className="container-x grid items-center gap-12 lg:grid-cols-12">
-        <div className="lg:col-span-8">
+    <section aria-label="Welcome to FirstStay" className="section-y relative overflow-x-clip">
+      <div className="container-x">
+        {/* Centred note */}
+        <div className="mx-auto flex max-w-3xl flex-col items-center text-center">
           <SectionHead n={1} label="A key to serenity" />
-          <p ref={ref} className="t-lead mt-10 text-[clamp(1.75rem,1.2rem+2.2vw,3.3rem)] leading-[1.14]">
+          <p ref={ref} className="t-lead mt-8 text-[clamp(1.5rem,1.1rem+1.5vw,2.4rem)] leading-[1.2]">
             {words.map((w, i) => (
               <ScrollWord key={i} progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]}>
                 {w}
               </ScrollWord>
             ))}
           </p>
-          <Reveal className="mt-10 flex flex-wrap items-center gap-8">
+          <Reveal className="mt-7">
             <p className="font-display text-xl italic text-palm-700">— The FirstStay team, Business Bay</p>
-            <a href="#homes" className="link">Meet the homes <ArrowRight /></a>
           </Reveal>
         </div>
-        <div className="hidden lg:col-span-3 lg:col-start-10 lg:block">
-          <Illustration name="peony" drift={20} className="mx-auto w-full max-w-[340px]" />
+
+        {/* Photograph + giant word */}
+        <div className="mt-20 grid items-center gap-14 md:mt-28 lg:grid-cols-2 lg:gap-10">
+          <Unmask className="relative aspect-[4/5] overflow-hidden bg-timeless-300 lg:mr-6">
+            <Parallax amount={40} className="absolute inset-0">
+              <Image src="/photos/creek-rise-1br/02.jpg" alt="Living room at Creek Rise, Dubai Creek Harbour" fill sizes="(min-width:1024px) 45vw, 100vw" className="object-cover" />
+            </Parallax>
+            <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(40,12,18,.38),rgba(40,12,18,.08)_70%)]" />
+            <p aria-hidden className="absolute inset-x-0 top-1/2 -translate-y-1/2 text-center font-display text-[clamp(2.2rem,1.6rem+2vw,3.4rem)] italic text-timeless [text-shadow:0_2px_24px_rgba(40,12,18,.45)]">
+              {"{"}&nbsp;&nbsp;at home&nbsp;&nbsp;{"}"}
+            </p>
+          </Unmask>
+
+          <div className="relative flex flex-col items-center text-center">
+            <div className="relative">
+              <p aria-hidden className="select-none font-display text-[clamp(6rem,3rem+10vw,12.5rem)] font-medium italic leading-[0.86] tracking-[-0.04em] text-palm/35">
+                city
+                <span className="block pl-[0.6em]">calm</span>
+              </p>
+              <motion.div
+                initial={reduce ? false : { opacity: 0, rotate: -8, y: 30 }}
+                whileInView={{ opacity: 1, rotate: 3, y: 0 }}
+                viewport={{ once: true, amount: 0.5 }}
+                transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute left-[46%] top-[34%] w-[30%] shadow-[0_24px_40px_-20px_rgba(66,18,30,.5)]"
+              >
+                <div className="relative aspect-square overflow-hidden border-[5px] border-ivory">
+                  <Image src="/photos/burj-royale-2br/05.jpg" alt="" fill sizes="200px" className="object-cover" />
+                </div>
+              </motion.div>
+            </div>
+            <Reveal delay={0.1}>
+              <p className="mt-10 max-w-md text-[1.05rem] leading-relaxed">
+                A handful of homes above the busiest city in the Gulf, where the noise stays outside and the view comes in. Hotel linen, your own kitchen, and nobody knocking at eight.
+              </p>
+            </Reveal>
+            <Illustration name="peony" drift={16} className="pointer-events-none absolute -right-4 -top-16 hidden w-[130px] xl:block" />
+          </div>
+        </div>
+
+        {/* Hand-drawn arrow from a note to a stamp */}
+        <div className="relative mt-24 grid items-center gap-10 md:mt-32 md:grid-cols-[1fr_auto_1fr]">
+          <Reveal>
+            <p className="font-display text-[clamp(1.8rem,1.3rem+1.6vw,2.8rem)] italic leading-[1.05] text-velvet">
+              your key is ready<br />before you land,
+            </p>
+          </Reveal>
+          <div className="relative mx-auto w-[min(60vw,230px)]">
+            <motion.div
+              initial={reduce ? false : { opacity: 0, y: 30, rotate: 6 }}
+              whileInView={{ opacity: 1, y: 0, rotate: -2 }}
+              viewport={{ once: true, amount: 0.5 }}
+              transition={{ duration: 1, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              className="drop-shadow-[0_18px_24px_rgba(66,18,30,.25)]"
+            >
+              <div className="stamp bg-ivory">
+                <div className="relative aspect-[3/4] overflow-hidden">
+                  <Image src="/photos/burj-royale-1br/04.jpg" alt="Bedroom at Burj Royale, Downtown Dubai" fill sizes="230px" className="object-cover" />
+                </div>
+              </div>
+            </motion.div>
+          </div>
+          <Reveal delay={0.3} className="md:text-right">
+            <p className="font-display text-[clamp(1.8rem,1.3rem+1.6vw,2.8rem)] italic leading-[1.05] text-velvet">
+              and someone is<br />on call at any hour.
+            </p>
+            <a href="#homes" className="paren-link mt-6">meet the homes</a>
+          </Reveal>
+          {/* The arrow: draws itself from the first line towards the stamp */}
+          <svg aria-hidden viewBox="0 0 420 170" className="pointer-events-none absolute left-[6%] top-[62%] hidden w-[34%] overflow-visible text-velvet md:block" fill="none">
+            <motion.path
+              d="M8 6C30 120 140 168 250 140C320 122 360 96 404 62"
+              stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"
+              initial={reduce ? false : { pathLength: 0 }}
+              whileInView={{ pathLength: 1 }}
+              viewport={{ once: true, amount: 0.6 }}
+              transition={{ duration: 1.6, ease: [0.65, 0, 0.35, 1] }}
+            />
+            <motion.path
+              d="M380 58L406 60L396 84"
+              stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"
+              initial={reduce ? false : { opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true, amount: 0.6 }}
+              transition={{ duration: 0.3, delay: 1.5 }}
+            />
+          </svg>
         </div>
       </div>
     </section>

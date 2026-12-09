@@ -60,7 +60,7 @@ export function Escape() {
           </Reveal>
           <Reveal delay={0.2} className="mt-10 flex flex-wrap items-center gap-6">
             <button type="button" onClick={() => b.open()} className="btn btn-light"><span>Book now</span></button>
-            <a href="#neighbourhoods" className="link">The neighbourhoods</a>
+            <a href="#neighbourhoods" className="paren-link">the neighbourhoods</a>
           </Reveal>
         </div>
       </div>

@@ -159,3 +159,9 @@ export function ScrollWord({ children, progress, range }: { children: string; pr
     </motion.span>
   );
 }
+
+/** Glide to an absolute scroll position (used by the pinned collection's home list). */
+export function scrollToY(y: number) {
+  if (lenis) lenis.scrollTo(y, { duration: 1.4 });
+  else window.scrollTo({ top: y });
+}

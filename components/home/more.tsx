@@ -6,10 +6,9 @@ import { useEffect, useRef, useState } from "react";
 import { averageRating, homes, reviews } from "@/lib/homes";
 import { faqs } from "@/lib/faq";
 import { site, whatsappWith } from "@/lib/site";
-import { OvalPattern } from "../brand";
 import { SectionHead } from "../section-head";
 import { Parallax, Reveal, SplitLines, Unmask } from "../motion";
-import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Plus } from "../icons";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Plus } from "../icons";
 
 /** Number that counts up once when it scrolls into view. */
 function CountUp({ to, decimals = 0, className = "" }: { to: number; decimals?: number; className?: string }) {
@@ -36,8 +35,9 @@ export function Reviews() {
   const go = (d: number) => setI((n) => (n + d + reviews.length) % reviews.length);
 
   return (
-    <section id="reviews" aria-labelledby="reviews-title" className="section-y scroll-mt-24">
-      <div className="container-x grid gap-16 lg:grid-cols-12">
+    <section id="reviews" aria-labelledby="reviews-title" className="scroll-mt-24 pb-[5.5rem] md:pb-[8.5rem]">
+      <FilmStrip />
+      <div className="container-x mt-20 grid gap-16 md:mt-28 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <SectionHead n={6} label="Guests say" />
           <h2 id="reviews-title" className="sr-only">Guest reviews</h2>
@@ -56,16 +56,39 @@ export function Reviews() {
           <p className="mt-3 text-sm text-leather/80">Ratings from guests on our booking platform.</p>
         </div>
 
-        <div className="flex flex-col justify-between lg:col-span-7 lg:col-start-6">
-          <span aria-hidden className="font-display text-[8rem] leading-[0.6] text-velvet/15">&ldquo;</span>
-          <div className="min-h-[15rem] md:min-h-[17rem]" aria-live="polite">
+        <div className="flex flex-col lg:col-span-7 lg:col-start-6">
+          {/* The review as a letter, with a snapshot of the home clipped to its corner */}
+          <div className="relative pr-6 pt-10 md:pr-24">
+            <div className="relative rotate-[-1deg] bg-ivory px-7 pb-10 pt-12 shadow-[0_30px_60px_-34px_rgba(66,18,30,.45)] md:px-12 md:pb-12 md:pt-14">
+              <span aria-hidden className="absolute -top-3 left-10 h-7 w-28 rotate-[-4deg] bg-timeless-300/80" />
+              <p className="font-display text-lg italic text-palm-700 md:pr-28">Dear FirstStay,</p>
+              <div className="mt-4 min-h-[13rem] md:min-h-[14rem] md:pr-28" aria-live="polite">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.figure key={i} initial={reduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}>
+                    <blockquote className="font-display text-[clamp(1.5rem,1.15rem+1.4vw,2.4rem)] font-medium leading-[1.18] text-velvet">{r.quote}</blockquote>
+                    <figcaption className="mt-7 font-display text-xl italic text-velvet">
+                      — {r.name}<span className="mt-1 block font-sans text-[0.9rem] not-italic text-leather">{r.date} · {home?.name}</span>
+                    </figcaption>
+                  </motion.figure>
+                </AnimatePresence>
+              </div>
+            </div>
             <AnimatePresence mode="wait" initial={false}>
-              <motion.figure key={i} initial={reduce ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}>
-                <blockquote className="font-display text-[clamp(1.7rem,1.25rem+1.8vw,3rem)] font-medium leading-[1.15] text-velvet">{r.quote}</blockquote>
-                <figcaption className="mt-8 text-[0.95rem]">
-                  <span className="text-velvet">{r.name}</span> · {r.date} · {home?.name}
-                </figcaption>
-              </motion.figure>
+              <motion.div
+                key={i}
+                aria-hidden
+                initial={reduce ? false : { opacity: 0, rotate: 14, y: -20 }}
+                animate={{ opacity: 1, rotate: 6, y: 0 }}
+                exit={{ opacity: 0, rotate: 10 }}
+                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute -top-2 right-0 w-[min(34%,190px)] bg-ivory p-2.5 pb-9 shadow-[0_20px_40px_-18px_rgba(66,18,30,.5)]"
+              >
+                <div className="relative aspect-square overflow-hidden bg-timeless-300">
+                  <Image src={home?.photos[0].src ?? "/photos/burj-royale-2br/01.jpg"} alt="" fill sizes="190px" className="object-cover" />
+                </div>
+                <p className="absolute inset-x-0 bottom-2 text-center font-display text-sm italic text-leather">{home?.building.split(",")[0]}</p>
+                <span className="absolute -top-3 left-1/2 h-6 w-16 -translate-x-1/2 rotate-[3deg] bg-timeless-300/80" />
+              </motion.div>
             </AnimatePresence>
           </div>
           <div className="mt-10 flex items-center gap-6">
@@ -83,6 +106,42 @@ export function Reviews() {
   );
 }
 
+const strip = [
+  "burj-royale-2br/02", "grand-bleu-elie-saab-2br/02", "creek-rise-1br/03", "burj-royale-1br/01",
+  "grand-bleu-elie-saab-2br/04", "creek-rise-1br/04", "burj-royale-2br/03", "burj-royale-1br/05",
+];
+
+/** A strip of film running across the page, with a paper tag pinned on it. */
+function FilmStrip() {
+  const frames = (hidden: boolean) => (
+    <div className="flex shrink-0 gap-3 pr-3" aria-hidden={hidden}>
+      {strip.map((p) => (
+        <div key={p} className="relative h-[120px] w-[180px] shrink-0 overflow-hidden bg-velvet-700 md:h-[150px] md:w-[220px]">
+          <Image src={`/photos/${p}.jpg`} alt="" fill sizes="220px" className="object-cover sepia-[.15]" />
+        </div>
+      ))}
+    </div>
+  );
+  return (
+    <div className="relative">
+      <div className="marquee relative -mx-[3%] w-[106%] -rotate-[1.2deg] overflow-hidden bg-velvet py-[26px] shadow-[0_20px_40px_-24px_rgba(66,18,30,.6)]">
+        <div aria-hidden className="sprockets absolute inset-x-0 top-[8px]" />
+        <div aria-hidden className="sprockets absolute inset-x-0 bottom-[8px]" />
+        <div className="marquee-track flex w-max [animation-duration:70s]">
+          {frames(true)}
+          {frames(true)}
+        </div>
+      </div>
+      {/* Paper tag */}
+      <div className="container-x pointer-events-none absolute inset-x-0 -bottom-6">
+        <p className="ml-auto w-fit rotate-[4deg] border border-velvet/40 bg-ivory px-5 py-2 font-display text-lg italic text-velvet shadow-[0_10px_20px_-12px_rgba(66,18,30,.5)] md:mr-[10%]">
+          {"{"} guest moments {"}"}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 
 /* ------------------------------------------------------------------ */
@@ -95,28 +154,16 @@ const ownerFacts = [
 
 export function Owners() {
   return (
-    <section id="owners" aria-labelledby="owners-title" className="section-y scroll-mt-24">
-      <div className="container-x grid items-center gap-14 lg:grid-cols-12">
-        <div className="relative order-2 lg:order-1 lg:col-span-5">
-          <div className="relative overflow-hidden bg-palm px-[12%] py-[10%]">
-            <OvalPattern className="text-timeless" opacity={0.28} />
-            <Unmask>
-              <div className="frame-ring relative mx-auto rounded-full aspect-[3/4.4] w-full max-w-[340px] [&::after]:border-timeless/70">
-                <div className="stadium absolute inset-0">
-                  <Parallax amount={30} className="h-full">
-                    <Image src="/photos/grand-bleu-elie-saab-2br/03.jpg" alt="Sea-view terrace kitchen at Grand Bleu, Dubai Harbour" fill sizes="(min-width:1024px) 28vw, 80vw" className="object-cover" />
-                  </Parallax>
-                </div>
-              </div>
-            </Unmask>
-          </div>
-        </div>
-        <div className="order-1 lg:order-2 lg:col-span-6 lg:col-start-7">
+    <section id="owners" aria-labelledby="owners-title" className="scroll-mt-24">
+      {/* Colour-block spread: cream page of text, green page with the photograph in a scalloped frame */}
+      <div className="grid lg:min-h-svh lg:grid-cols-2">
+        <div className="relative flex flex-col justify-center bg-timeless-200 px-5 py-20 md:px-10 lg:py-24 lg:pl-[max(3.5rem,calc((100vw-1440px)/2+3.5rem))] lg:pr-16">
+          <Image src="/brand/monogram.png" alt="" width={40} height={60} aria-hidden className="absolute right-6 top-6 h-12 w-auto opacity-80" />
           <SectionHead n={8} label="For property owners" />
           <SplitLines id="owners-title" className="t-h2 mt-6" lines={["Own a home in Dubai?", <span key="b" className="italic-accent">Let us look after it.</span>]} />
           <Reveal delay={0.15}>
-            <p className="t-body-lg mt-7 max-w-lg">
-              We manage short-stay homes the way we run our own: properly furnished, carefully priced and kept spotless. In our experience, short lets can earn 20–40% more than a 12-month tenancy.
+            <p className="mt-7 max-w-lg text-[1.05rem] leading-relaxed">
+              We manage short-stay homes the way we run our own: <em className="font-display text-[1.15em]">properly furnished</em>, <em className="font-display text-[1.15em]">carefully priced</em> and <em className="font-display text-[1.15em]">kept spotless</em>. In our experience, short lets can earn 20–40% more than a 12-month tenancy.
             </p>
           </Reveal>
           <dl className="mt-10 grid border-t border-line sm:grid-cols-3">
@@ -131,10 +178,29 @@ export function Owners() {
             <a href={whatsappWith("Hello FirstStay, I'd like to talk about managing my property.")} target="_blank" rel="noopener" className="btn btn-palm">
               <span>Talk to our team</span>
             </a>
-            <a href={`mailto:${site.email}?subject=${encodeURIComponent("Property management enquiry")}`} className="link">
-              Or email us <ArrowRight />
+            <a href={`mailto:${site.email}?subject=${encodeURIComponent("Property management enquiry")}`} className="paren-link">
+              or email us
             </a>
           </Reveal>
+        </div>
+
+        <div className="relative flex items-center justify-center overflow-hidden bg-palm-700 px-8 py-20">
+          <Image src="/brand/monogram-light.png" alt="" width={40} height={60} aria-hidden className="absolute right-6 top-6 h-12 w-auto opacity-80" />
+          <div className="relative w-[min(78%,400px)] bg-velvet px-[9%] py-[10%] shadow-[0_40px_70px_-40px_rgba(20,6,10,.7)]">
+            <Unmask>
+              <div className="relative">
+                <svg aria-hidden viewBox="0 0 300 380" className="pointer-events-none absolute inset-[-4%] z-10 size-[108%] overflow-visible text-timeless/60" fill="none">
+                  <path d="M150 12C190 12 205 40 240 40C275 40 290 70 290 105C290 140 270 160 270 190C270 220 290 240 290 275C290 310 275 340 240 340C205 340 190 368 150 368C110 368 95 340 60 340C25 340 10 310 10 275C10 240 30 220 30 190C30 160 10 140 10 105C10 70 25 40 60 40C95 40 110 12 150 12Z" stroke="currentColor" strokeWidth="1" />
+                </svg>
+                <div className="scallop relative aspect-[300/380]">
+                  <Parallax amount={24} className="absolute inset-0">
+                    <Image src="/photos/grand-bleu-elie-saab-2br/03.jpg" alt="Sea-view terrace kitchen at Grand Bleu, Dubai Harbour" fill sizes="(min-width:1024px) 26vw, 70vw" className="object-cover" />
+                  </Parallax>
+                </div>
+              </div>
+            </Unmask>
+            <p className="mt-6 text-center font-display text-lg italic text-timeless/85">Grand Bleu, Dubai Harbour</p>
+          </div>
         </div>
       </div>
     </section>

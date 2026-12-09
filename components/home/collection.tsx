@@ -4,10 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { homes, type Home } from "@/lib/homes";
+import { homes, neighbourhoods, type Home } from "@/lib/homes";
 import { useBooking } from "../booking/booking";
 import { SectionHead } from "../section-head";
-import { Reveal, SplitLines } from "../motion";
+import { Reveal, scrollToId, scrollToY, SplitLines } from "../motion";
 import { ArrowRight } from "../icons";
 
 /**
@@ -55,6 +55,15 @@ export function Collection() {
     setActive(k);
   });
 
+  // Jump to a home: on desktop, the scroll position that centres its panel; otherwise its anchor
+  const goTo = (k: number) => {
+    const panel = track.current?.querySelectorAll<HTMLElement>("article")[k];
+    if (!panel || !section.current) return;
+    if (!pinned) return scrollToId(panel.id);
+    const top = section.current.getBoundingClientRect().top + window.scrollY;
+    scrollToY(top + Math.min(dist, Math.max(0, panel.offsetLeft - (window.innerWidth - panel.offsetWidth) / 2)));
+  };
+
   return (
     <section
       ref={section}
@@ -70,21 +79,35 @@ export function Collection() {
             <SectionHead n={2} label="The collection" />
             <SplitLines
               id="homes-title"
-              className="t-h2 mt-8 lg:text-[clamp(3rem,2rem+2.6vw,4.75rem)]"
+              className="t-h2 mt-6"
               lines={[
                 <span key="a">Four homes,</span>,
                 <span key="b" className="italic-accent">each with</span>,
                 <span key="c" className="italic-accent">a view.</span>,
               ]}
             />
-            <Reveal delay={0.15}>
-              <p className="t-body-lg mt-8 max-w-sm">Two in Downtown under the Burj Khalifa, one on the beach at Dubai Harbour, one across the water at Creek Harbour.</p>
+            {/* Price card, like a hotel's rate card */}
+            <Reveal delay={0.15} className="mt-8 w-fit border border-line-strong px-5 py-3.5 text-[0.95rem] leading-relaxed">
+              {neighbourhoods.map((n) => (
+                <p key={n.slug}>
+                  {n.name}: from AED {Math.min(...homes.filter((h) => h.area === n.slug).map((h) => h.fromAed)).toLocaleString("en-AE")} / night
+                </p>
+              ))}
             </Reveal>
-            {pinned && (
-              <Reveal delay={0.25} className="mt-12 flex items-center gap-4 font-display text-lg italic text-palm-700">
-                Keep scrolling to step through <ArrowRight className="size-4" />
-              </Reveal>
-            )}
+            {/* The homes as a list of names: the one on screen is set in Velvet */}
+            <ul className="mt-8">
+              {homes.map((h, k) => (
+                <li key={h.slug}>
+                  <button
+                    type="button"
+                    onClick={() => goTo(k)}
+                    className={`text-left font-display text-[clamp(1.6rem,1.2rem+1.1vw,2.3rem)] italic leading-[1.12] transition-colors duration-500 ${k === active ? "text-velvet" : "text-palm/70 hover:text-palm-700"}`}
+                  >
+                    {h.name}
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
 
           {homes.map((h, i) => (
@@ -124,6 +147,7 @@ function Panel({ home: h, index, pinned }: { home: Home; index: number; pinned: 
   const booking = useBooking();
   return (
     <article
+      id={`home-${h.slug}`}
       aria-label={h.name}
       className={
         pinned
