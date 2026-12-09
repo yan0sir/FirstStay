@@ -7,6 +7,7 @@ import { BookCta, Facilities, Statement } from "@/components/home/story";
 import { Collection } from "@/components/home/collection";
 import { Rooms } from "@/components/home/rooms";
 import { Places } from "@/components/home/homes";
+import { Escape } from "@/components/home/escape";
 import { Faq, Invitation, Owners, Reviews } from "@/components/home/more";
 import { FloatingBook } from "@/components/floating-book";
 import { JsonLd } from "@/components/json-ld";
@@ -27,6 +28,7 @@ export default function HomePage() {
         <Hero />
         <Marquee />
         <Statement />
+        <Escape />
         <Collection />
         <Rooms />
         <Facilities />

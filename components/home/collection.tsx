@@ -8,7 +8,7 @@ import { homes, type Home } from "@/lib/homes";
 import { useBooking } from "../booking/booking";
 import { SectionHead } from "../section-head";
 import { Reveal, SplitLines } from "../motion";
-import { ArrowRight, BrandIcon } from "../icons";
+import { ArrowRight } from "../icons";
 
 /**
  * The collection: on desktop the section pins and the four homes glide past horizontally,
@@ -73,12 +73,7 @@ export function Collection() {
               className="t-h2 mt-8 lg:text-[clamp(3rem,2rem+2.6vw,4.75rem)]"
               lines={[
                 <span key="a">Four homes,</span>,
-                <span key="b">
-                  <span aria-hidden className="pill-img wide mr-[0.12em]">
-                    <Image src="/photos/creek-rise-1br/01.jpg" alt="" fill sizes="140px" className="object-cover" />
-                  </span>
-                  <span className="italic-accent">each with</span>
-                </span>,
+                <span key="b" className="italic-accent">each with</span>,
                 <span key="c" className="italic-accent">a view.</span>,
               ]}
             />
@@ -127,61 +122,107 @@ export function Collection() {
 
 function Panel({ home: h, index, pinned }: { home: Home; index: number; pinned: boolean }) {
   const booking = useBooking();
-  const flip = index % 2 === 1;
   return (
     <article
       aria-label={h.name}
       className={
         pinned
-          ? "ml-[7vw] grid w-[min(82vw,1240px)] shrink-0 grid-cols-[1.1fr_1fr] items-center gap-[5vw] border-l border-line pl-[7vw]"
-          : "grid gap-10 border-t border-line pt-14 md:grid-cols-2 md:items-center md:gap-14"
+          ? "ml-[6vw] flex shrink-0 items-center gap-[3vw]"
+          : "flex flex-col gap-10 border-t border-line pt-14 md:grid md:grid-cols-[1.2fr_1fr] md:items-center md:gap-12"
       }
     >
-      {/* Photo collage: a large arch with a small stadium detail overlapping it */}
-      <div className={`relative ${flip && !pinned ? "md:order-2" : ""}`}>
-        <Link href={`/stays/${h.slug}`} className="group block" tabIndex={-1} aria-hidden>
-          <div className={`relative overflow-hidden bg-timeless-300 ${flip ? "rounded-[2px]" : "arch"} ${pinned ? "h-[min(62svh,640px)]" : "aspect-[4/5]"}`}>
-            <Image src={h.photos[0].src} alt={h.photos[0].alt} fill sizes="(min-width:1024px) 42vw, 90vw" className="object-cover transition-transform duration-[1600ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.05]" />
-          </div>
-        </Link>
-        <div className={`absolute -bottom-8 w-[34%] ${flip ? "left-0 md:-left-6" : "right-0 md:-right-6"}`}>
-          <div className="frame-ring relative rounded-full">
-            <div className="stadium relative aspect-[3/4.6] bg-timeless-300 shadow-[0_24px_50px_-24px_rgba(66,18,30,.5)]">
-              <Image src={h.photos[1].src} alt={h.photos[1].alt} fill sizes="15vw" className="object-cover" />
-            </div>
-          </div>
+      {/* Main photograph */}
+      <Link href={`/stays/${h.slug}`} className={`group relative block shrink-0 ${pinned ? "w-[40vw] max-w-[700px]" : ""}`} tabIndex={-1} aria-hidden>
+        <div className={`relative overflow-hidden bg-timeless-300 ${pinned ? "h-[min(64svh,660px)]" : "aspect-[4/5] md:aspect-[4/5]"}`}>
+          <Image src={h.photos[0].src} alt={h.photos[0].alt} fill sizes="(min-width:1024px) 40vw, 90vw" className="object-cover transition-transform duration-[1600ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.05]" />
         </div>
         {h.rating && (
-          <span className={`absolute top-6 bg-ivory/95 px-3.5 py-1.5 text-[0.8rem] font-medium tracking-[0.08em] text-velvet ${flip ? "right-6" : "left-1/2 -translate-x-1/2"}`}>
+          <span className="absolute left-5 top-5 bg-ivory/95 px-3.5 py-1.5 text-[0.8rem] font-medium tracking-[0.08em] text-velvet">
             <span aria-hidden className="mr-1.5 inline-block size-[6px] -translate-y-px rotate-45 bg-palm-700" />
             {h.rating.toFixed(1)} <span className="sr-only">out of 10 guest rating</span>
           </span>
         )}
-      </div>
+      </Link>
 
-      <div className={flip && !pinned ? "md:order-1" : ""}>
-        <p className="font-display text-lg italic text-palm-700">
-          {h.neighbourhood} <span className="text-palm-700/60">— {index + 1} of {homes.length}</span>
-        </p>
-        <h3 className="t-h2 mt-4">{h.name}</h3>
-        <p className="mt-5 max-w-md font-display text-xl italic leading-snug text-velvet">{h.hook}</p>
-        <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-3 border-y border-line py-4 text-[0.95rem]">
-          <li className="flex items-center gap-2"><BrandIcon name="bed" className="size-5 text-palm-700" />{h.bedrooms} {h.bedrooms === 1 ? "bedroom" : "bedrooms"}</li>
-          <li className="flex items-center gap-2"><BrandIcon name="bathroom" className="size-5 text-palm-700" />{h.bathrooms} {h.bathrooms === 1 ? "bath" : "baths"}</li>
-          <li className="flex items-center gap-2"><BrandIcon name="key-card" className="size-5 text-palm-700" />Up to {h.guests} guests</li>
-        </ul>
-        <p className="mt-5 text-[0.95rem]">
-          From <span className="font-display text-3xl font-medium text-velvet">AED {h.fromAed.toLocaleString("en-AE")}</span> a night
-        </p>
-        <div className="mt-7 flex flex-wrap items-center gap-6">
-          <button type="button" onClick={() => booking.open(h.slug)} className="btn btn-primary">
-            <span>Check dates</span>
-          </button>
-          <Link href={`/stays/${h.slug}`} className="link">
-            Explore the home <ArrowRight />
-          </Link>
+      <div className={pinned ? "flex items-center gap-[3vw]" : "flex flex-col items-center gap-10 sm:flex-row sm:items-center"}>
+        <DoorHanger home={h} index={index} className={pinned ? "w-[clamp(230px,19vw,300px)]" : "w-[min(64vw,280px)]"} />
+
+        <div className={pinned ? "w-[clamp(220px,18vw,300px)]" : "max-w-sm"}>
+          <p className="font-display text-lg italic text-palm-700">{h.neighbourhood}</p>
+          <p className="mt-3 font-display text-[1.45rem] italic leading-snug text-velvet">{h.hook}</p>
+          <p className="mt-6 border-t border-line pt-4 text-[0.95rem]">
+            From <span className="font-display text-3xl font-medium text-velvet">AED {h.fromAed.toLocaleString("en-AE")}</span> a night
+          </p>
+          <div className="mt-6 flex flex-col items-start gap-5">
+            <button type="button" onClick={() => booking.open(h.slug)} className="btn btn-primary">
+              <span>Check dates</span>
+            </button>
+            <Link href={`/stays/${h.slug}`} className="link">
+              Explore the home <ArrowRight />
+            </Link>
+          </div>
         </div>
       </div>
     </article>
+  );
+}
+
+/** Hotel door-hanger outline (300 × 520): rounded neck with the hole, shoulders, notched foot. */
+const HANGER =
+  "M60 100A90 90 0 0 1 240 100C240 128 280 122 280 152V480A20 20 0 0 0 260 500H40A20 20 0 0 0 20 480V152C20 122 60 128 60 100Z" +
+  "M116 92A34 34 0 1 0 184 92A34 34 0 1 0 116 92Z";
+
+/**
+ * Each home as a Velvet door hanger with its key facts, a photograph tucked in at the corner.
+ * It swings into place on its hole when it comes into view.
+ */
+function DoorHanger({ home: h, index, className = "" }: { home: Home; index: number; className?: string }) {
+  const reduce = useReducedMotion();
+  const words = h.name.split(" ");
+  const title = words.slice(0, 2).join(" ");
+  const sub = words.slice(2).join(" ");
+  const tilt = index % 2 ? -4 : 4;
+  return (
+    <div className={`relative mb-16 shrink-0 lg:mb-0 ${className}`}>
+      <motion.div
+        className="relative aspect-[300/520] [container-type:inline-size]"
+        style={{ transformOrigin: "50% 17.7%" }}
+        initial={reduce ? false : { rotate: tilt * -3 }}
+        whileInView={{ rotate: tilt }}
+        whileHover={reduce ? undefined : { rotate: tilt * 0.3 }}
+        viewport={{ once: true, amount: 0.4 }}
+        transition={{ type: "spring", stiffness: 60, damping: 7, mass: 1 }}
+      >
+        <svg aria-hidden viewBox="0 0 300 520" className="absolute inset-0 size-full overflow-visible drop-shadow-[0_24px_30px_rgba(66,18,30,.28)]">
+          <path d={HANGER} fill="#42121e" fillRule="evenodd" />
+          <circle cx="150" cy="92" r="42" fill="none" stroke="#eae5dc" strokeOpacity=".45" strokeWidth="1" />
+          <path d="M40 160H260V470A12 12 0 0 1 248 482H52A12 12 0 0 1 40 470Z" fill="none" stroke="#eae5dc" strokeOpacity=".35" strokeWidth="1" />
+          <rect x="94" y="88" width="8" height="8" transform="rotate(45 98 92)" fill="#eae5dc" />
+          <rect x="198" y="88" width="8" height="8" transform="rotate(45 202 92)" fill="#eae5dc" />
+        </svg>
+        <div className="absolute inset-x-[16%] top-[34%] text-center text-timeless">
+          <h3 className="font-display text-[12.5cqw] font-medium italic leading-[0.95] text-timeless">{title}</h3>
+          {sub && <p className="mt-[2cqw] font-display text-[6.5cqw] italic text-timeless/85">{sub}</p>}
+          <span aria-hidden className="mx-auto mt-[5cqw] block h-px w-[40%] bg-timeless/50" />
+          <dl className="mt-[5cqw] space-y-[1.6cqw] text-[5cqw] leading-tight">
+            <div><dt className="inline font-semibold">Bedrooms: </dt><dd className="inline">{h.bedrooms}</dd></div>
+            <div><dt className="inline font-semibold">Guests: </dt><dd className="inline">up to {h.guests}</dd></div>
+            <div><dt className="inline font-semibold">Baths: </dt><dd className="inline">{h.bathrooms}</dd></div>
+          </dl>
+        </div>
+      </motion.div>
+      {/* Photograph tucked in at the corner, like the reference card */}
+      <motion.div
+        className="absolute -bottom-[14%] -left-[8%] w-[44%] lg:-left-[34%] lg:bottom-[2%] lg:w-[58%] shadow-[0_22px_40px_-18px_rgba(66,18,30,.55)]"
+        initial={reduce ? false : { rotate: -14, y: 30, opacity: 0 }}
+        whileInView={{ rotate: -7, y: 0, opacity: 1 }}
+        viewport={{ once: true, amount: 0.4 }}
+        transition={{ duration: 1.1, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <div className="relative aspect-[4/5] overflow-hidden border-[6px] border-ivory bg-timeless-300">
+          <Image src={h.photos[1].src} alt={h.photos[1].alt} fill sizes="180px" className="object-cover" />
+        </div>
+      </motion.div>
+    </div>
   );
 }

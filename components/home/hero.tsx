@@ -3,10 +3,10 @@
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { introDelay } from "../motion";
+import { introDelay, SplitLines } from "../motion";
 import { BookingBar } from "./booking-bar";
+import { ArrowRight } from "../icons";
 
-// Stand-in for the ambient hero video (brief §3.6): a slow crossfade of the best views.
 const slides = [
   { src: "/photos/burj-royale-2br/01.jpg", alt: "Living room facing the Burj Khalifa, Burj Royale", caption: "Living room · Burj Royale, Downtown" },
   { src: "/photos/grand-bleu-elie-saab-2br/01.jpg", alt: "The private beach at Dubai Harbour", caption: "Private beach · Grand Bleu, Dubai Harbour" },
@@ -14,11 +14,12 @@ const slides = [
   { src: "/photos/burj-royale-2br/04.jpg", alt: "Bedroom with a view of the Burj Khalifa", caption: "Bedroom · Burj Royale, Downtown" },
 ];
 const SLIDE_MS = 6500;
+const ease = [0.22, 1, 0.36, 1] as const;
 
 /**
- * Cream hero: headline above an arch (the brand oval) with the logo's double line around it.
- * Scrolling opens the arch into a full-bleed photograph while the section is pinned.
- * Every moving part is a transform, opacity or clip-path driven by one scroll value, so it stays smooth.
+ * Editorial split hero, like a magazine spread: a Palm Green page on the left (intro, a small
+ * inset photograph, the title set large at the foot) and a full-height photograph on the right.
+ * Text never moves with the scroll; only the photographs drift, so nothing shimmers.
  */
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
@@ -26,7 +27,7 @@ export function Hero() {
   const [i, setI] = useState(0);
   const [delay, setDelay] = useState(0.2);
 
-  useEffect(() => setDelay(introDelay() + 0.2), []);
+  useEffect(() => setDelay(introDelay() + 0.15), []);
 
   useEffect(() => {
     if (reduce) return;
@@ -34,40 +35,67 @@ export function Hero() {
     return () => clearTimeout(t);
   }, [reduce, i]);
 
-  const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] });
-  const open = useTransform(p, [0, 0.8], [0, 1], { clamp: true });
-  // Headline only fades (no movement while scrolling: moving large text is what made it shimmer)
-  const headO = useTransform(open, [0, 0.35], [1, 0]);
-  // The caption stays: Velvet on cream, turning cream once it sits on the photograph
-  const capColor = useTransform(open, [0.45, 0.75], ["#42121e", "#eae5dc"]);
-  const frameO = useTransform(open, [0, 0.25], [1, 0]);
-  const zoom = useTransform(open, [0, 1], [1.1, 1]);
-  const overlayO = useTransform(open, [0.84, 1], [0, 1]);
-  const tintO = useTransform(open, [0.3, 1], [0, 1]);
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const photoY = useTransform(p, [0, 1], reduce ? ["0%", "0%"] : ["0%", "14%"]);
+  const insetY = useTransform(p, [0, 1], reduce ? [0, 0] : [0, -70]);
 
   return (
-    <section ref={ref} id="top" aria-label="Welcome" className="relative h-[190svh] md:h-[220svh]">
-      <div className="sticky top-0 h-svh overflow-hidden">
-        {/* Headline over cream */}
-        <motion.div style={{ opacity: headO }} className="container-x relative z-10 flex flex-col items-center pt-[100px] text-center [backface-visibility:hidden] md:pt-[108px]">
-          <motion.div initial={reduce ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.3, delay, ease: [0.22, 1, 0.36, 1] }} className="flex flex-col items-center">
-            <p className="eyebrow">Holiday homes in Dubai</p>
-            <h1 className="t-display mt-5">
-              Your key{" "}
-              <span aria-hidden className="pill-img mx-[0.06em]">
-                <Image src="/photos/burj-royale-1br/02.jpg" alt="" fill sizes="120px" className="object-cover" />
-              </span>{" "}
-              <span className="italic-accent">to</span> Dubai.
-            </h1>
+    <section ref={ref} id="top" aria-label="Welcome" className="relative bg-timeless pt-[72px] md:pt-[84px]">
+      <div className="grid lg:h-[calc(100svh-150px)] lg:min-h-[600px] lg:grid-cols-2">
+        {/* The left page */}
+        <div className="on-dark relative flex flex-col justify-between overflow-hidden bg-palm-700 px-5 pb-14 pt-10 text-timeless md:px-10 md:pb-[84px] lg:pl-[max(3.5rem,calc((100vw-1440px)/2+3.5rem))] lg:pr-14 lg:pt-12">
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1, delay, ease }}
+            className="relative z-10 flex items-start justify-between gap-8"
+          >
+            <p className="max-w-[30ch] text-[1.05rem] leading-relaxed text-timeless/90">
+              Four holiday homes in Downtown, Dubai Harbour and Creek Harbour, hosted by our own team and ready before you land.
+            </p>
+            <p className="hidden shrink-0 font-display text-lg italic sm:block">Dubai, UAE</p>
           </motion.div>
-        </motion.div>
 
-        {/* Double-line frame around the arch, like the logo's oval */}
-        <motion.div aria-hidden style={{ opacity: frameO }} className="hero-arch-frame pointer-events-none absolute z-[1]" />
+          {/* Inset photograph (sits behind the title, which overlaps its foot) */}
+          <motion.div style={{ y: insetY }} className="pointer-events-none absolute right-[12%] top-[17%] hidden w-[27%] max-w-[260px] lg:block">
+            <motion.div
+              initial={reduce ? false : { clipPath: "inset(100% 0% 0% 0%)" }}
+              animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
+              transition={{ duration: 1.4, delay: delay + 0.25, ease: [0.76, 0, 0.24, 1] }}
+              className="relative aspect-[3/4] overflow-hidden bg-palm"
+            >
+              <Image src="/photos/burj-royale-1br/02.jpg" alt="" fill priority sizes="260px" className="object-cover" />
+            </motion.div>
+          </motion.div>
 
-        {/* The arch */}
-        <motion.div style={{ "--o": open } as React.CSSProperties} className="hero-arch absolute inset-0 bg-timeless-300">
-          <motion.div style={{ scale: reduce ? 1 : zoom }} className="absolute inset-0 will-change-transform">
+          <div className="relative z-10 mt-16 lg:mt-0">
+            <SplitLines
+              as="h1"
+              inView={false}
+              delay={delay + 0.1}
+              className="font-display text-[clamp(3.4rem,1.2rem+6.4vw,8.6rem)] font-medium leading-[0.9] tracking-[-0.03em] text-timeless"
+              lines={["Your key", <span key="b"><span className="italic-accent">to</span> Dubai.</span>]}
+            />
+            <motion.div
+              initial={reduce ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 1, delay: delay + 0.6 }}
+              className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-timeless/30 pt-6"
+            >
+              <a href="#homes" className="link">See the four homes <ArrowRight /></a>
+              <p className="font-display text-lg italic text-timeless/85">Hotel comfort, a home of your own.</p>
+            </motion.div>
+          </div>
+        </div>
+
+        {/* The right page: full-height photograph */}
+        <motion.div
+          initial={reduce ? false : { clipPath: "inset(0% 0% 0% 100%)" }}
+          animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
+          transition={{ duration: 1.5, delay: delay - 0.05, ease: [0.76, 0, 0.24, 1] }}
+          className="relative h-[68svh] overflow-hidden bg-timeless-300 lg:h-auto"
+        >
+          <motion.div style={{ y: photoY }} className="absolute inset-[-8%_0] will-change-transform">
             <AnimatePresence initial={false}>
               <motion.div
                 key={i}
@@ -77,17 +105,15 @@ export function Hero() {
                 exit={{ opacity: 0, transition: { duration: 1.6, ease: "easeInOut" } }}
                 transition={{ opacity: { duration: 1.6, ease: "easeInOut" }, scale: { duration: SLIDE_MS / 1000 + 1.6, ease: "linear" } }}
               >
-                <Image src={slides[i].src} alt={slides[i].alt} fill priority={i === 0} sizes="100vw" quality={80} className="object-cover" />
+                <Image src={slides[i].src} alt={slides[i].alt} fill priority={i === 0} sizes="(min-width:1024px) 50vw, 100vw" quality={80} className="object-cover" />
               </motion.div>
             </AnimatePresence>
           </motion.div>
-          <motion.div style={{ opacity: tintO }} className="absolute inset-0 bg-[linear-gradient(180deg,rgba(66,18,30,.25)_0%,rgba(66,18,30,0)_28%,rgba(66,18,30,.06)_55%,rgba(66,18,30,.6)_100%)]" />
-        </motion.div>
+          <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-[linear-gradient(0deg,rgba(40,12,18,.55),rgba(40,12,18,0))]" />
 
-        {/* Caption + slide progress: stays visible as the arch opens */}
-        <motion.div style={{ color: capColor }} className="container-x pointer-events-none absolute inset-x-0 bottom-[132px] z-10 hidden md:block">
-          <div className="w-[26%]">
-            <p className="text-[0.72rem] tracking-[0.2em] opacity-80">{String(i + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}</p>
+          {/* Caption + slide progress */}
+          <div className="pointer-events-none absolute bottom-8 left-6 right-6 text-timeless md:bottom-[84px] md:left-10">
+            <p className="text-[0.72rem] tracking-[0.2em] opacity-85">{String(i + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}</p>
             <AnimatePresence mode="wait" initial={false}>
               <motion.p key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }} className="mt-2 font-display text-xl italic">
                 {slides[i].caption}
@@ -95,29 +121,20 @@ export function Hero() {
             </AnimatePresence>
             <div className="mt-4 flex gap-1.5" aria-hidden>
               {slides.map((s, n) => (
-                <span key={s.src} className="relative h-px w-10 overflow-hidden bg-current/25">
+                <span key={s.src} className="relative h-px w-10 overflow-hidden bg-timeless/35">
                   {n === i && !reduce && (
-                    <motion.span className="absolute inset-0 origin-left bg-current" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: SLIDE_MS / 1000 + (i === 0 ? introDelay() : 0), ease: "linear" }} />
+                    <motion.span className="absolute inset-0 origin-left bg-timeless" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: SLIDE_MS / 1000 + (i === 0 ? introDelay() : 0), ease: "linear" }} />
                   )}
                 </span>
               ))}
             </div>
           </div>
         </motion.div>
+      </div>
 
-        {/* Line that appears once the photo fills the screen: compact, on a soft shade so it reads */}
-        <motion.div style={{ opacity: overlayO }} className="on-dark pointer-events-none absolute inset-0 z-10">
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(40,12,18,.55)_0%,rgba(40,12,18,.25)_38%,rgba(40,12,18,0)_60%)]" />
-          <div className="container-x absolute inset-x-0 bottom-[30%] md:bottom-[36%]">
-            <p className="max-w-[19ch] font-display text-[clamp(1.6rem,1.1rem+1.6vw,2.6rem)] font-medium leading-[1.08] text-timeless [text-shadow:0_1px_18px_rgba(30,8,14,.45)]">
-              Four homes. Three neighbourhoods. <span className="italic-accent">Everything ready</span> when you arrive.
-            </p>
-          </div>
-        </motion.div>
-
-        <div className="absolute inset-x-0 bottom-0 z-20 hidden md:block">
-          <BookingBar delay={delay + 0.5} />
-        </div>
+      {/* Booking bar straddles the foot of the spread */}
+      <div className="relative z-20 -mt-[42px] hidden md:block">
+        <BookingBar delay={delay + 0.7} />
       </div>
     </section>
   );

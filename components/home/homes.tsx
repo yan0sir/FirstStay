@@ -61,8 +61,7 @@ export function Places() {
           <div id="place-panel" role="tabpanel" aria-labelledby={`tab-${n.slug}`} className="mt-10 min-h-[11rem]">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={n.slug} initial={reduce ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.45 }}>
-                <p className="font-display text-2xl font-medium italic text-timeless">{n.title}</p>
-                <p className="mt-3 max-w-lg text-timeless/90">{n.body}</p>
+                <p className="max-w-lg text-timeless/90">{n.body}</p>
                 <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-2">
                   {here.map((h) => (
                     <li key={h.slug}>
@@ -94,6 +93,28 @@ export function Places() {
               </motion.div>
             </motion.div>
           ))}
+          {/* A postage stamp on the photograph carries the area's line */}
+          <div aria-hidden className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center p-6">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={n.slug}
+                className="w-[min(72%,300px)] drop-shadow-[0_18px_28px_rgba(40,12,18,.35)]"
+                initial={reduce ? false : { opacity: 0, y: 24, rotate: -8 }}
+                animate={{ opacity: 1, y: 0, rotate: -3 }}
+                exit={{ opacity: 0, y: -16, rotate: 2 }}
+                transition={{ duration: 0.6, delay: reduce ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <div className="stamp bg-ivory">
+                  <div className="flex aspect-[4/5] flex-col items-center justify-center border border-line-strong px-6 text-center text-velvet">
+                    <p className="text-[0.68rem] font-medium uppercase tracking-[0.24em] text-palm-700">{n.name}</p>
+                    <p className="mt-4 font-display text-[1.7rem] font-medium italic leading-[1.1]">{n.title}</p>
+                    <span className="mt-5 block h-px w-10 bg-velvet/40" />
+                    <p className="mt-4 font-display text-base italic text-leather">{here.length} {here.length === 1 ? "home" : "homes"} here</p>
+                  </div>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
       </div>
     </section>

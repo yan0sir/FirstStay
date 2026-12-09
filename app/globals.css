@@ -232,3 +232,15 @@ html:not([data-intro="play"]) .intro { display: none; }
 @keyframes page-veil { to { opacity: 0; visibility: hidden; } }
 .page-veil { position: fixed; inset: 0; z-index: 110; background: var(--color-timeless); pointer-events: none; animation: page-veil .7s var(--ease-soft) .05s forwards; }
 html[data-intro="play"] .page-veil { display: none; }
+
+/* Postage stamp: perforated edge cut with a mask (holes sit on the border line) */
+.stamp {
+  --r: 7px;
+  padding: calc(2 * var(--r));
+  -webkit-mask:
+    radial-gradient(var(--r), #0000 97%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)),
+    linear-gradient(#000 0 0) content-box;
+  mask:
+    radial-gradient(var(--r), #0000 97%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)),
+    linear-gradient(#000 0 0) content-box;
+}
