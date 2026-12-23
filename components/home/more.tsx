@@ -7,8 +7,9 @@ import { averageRating, homes, reviews } from "@/lib/homes";
 import { faqs } from "@/lib/faq";
 import { site, whatsappWith } from "@/lib/site";
 import { SectionHead } from "../section-head";
-import { Parallax, Reveal, SplitLines, Unmask } from "../motion";
-import { ArrowUpRight, ChevronLeft, ChevronRight, Plus } from "../icons";
+import { Agreement, GuestBook } from "../ds";
+import { Parallax, Reveal, SplitLines } from "../motion";
+import { ArrowUpRight, Plus } from "../icons";
 
 /** Number that counts up once when it scrolls into view. */
 function CountUp({ to, decimals = 0, className = "" }: { to: number; decimals?: number; className?: string }) {
@@ -28,79 +29,22 @@ function CountUp({ to, decimals = 0, className = "" }: { to: number; decimals?: 
 /* ------------------------------------------------------------------ */
 
 export function Reviews() {
-  const [i, setI] = useState(0);
-  const reduce = useReducedMotion();
-  const r = reviews[i];
-  const home = homes.find((h) => h.slug === r.home);
-  const go = (d: number) => setI((n) => (n + d + reviews.length) % reviews.length);
-
+  const [left, right] = reviews.map((r) => ({ ...r, home: homes.find((h) => h.slug === r.home)?.name ?? "" }));
   return (
     <section id="reviews" aria-labelledby="reviews-title" className="scroll-mt-24 pb-[5.5rem] md:pb-[8.5rem]">
       <FilmStrip />
-      <div className="container-x mt-20 grid gap-16 md:mt-28 lg:grid-cols-12">
-        <div className="lg:col-span-4">
-          <SectionHead n={6} label="Guests say" />
-          <h2 id="reviews-title" className="sr-only">Guest reviews</h2>
-          <Reveal delay={0.1} className="mt-8 flex items-end gap-4">
-            <CountUp to={averageRating} decimals={1} className="font-display text-[clamp(5rem,3rem+7vw,9rem)] font-medium leading-[0.8] text-velvet" />
-            <span className="pb-2 text-[0.95rem]">average guest<br />rating out of 10</span>
+      <div className="container-x mt-20 md:mt-28">
+        <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-8">
+          <div>
+            <SectionHead label="Guests say" />
+            <SplitLines id="reviews-title" className="t-h2 mt-6" lines={["Signed", <span key="b" className="italic-accent">in the guest book.</span>]} />
+          </div>
+          <Reveal className="flex items-end gap-4">
+            <CountUp to={averageRating} decimals={1} className="font-display text-[clamp(4.5rem,3rem+5vw,7.5rem)] font-medium leading-[0.8] text-velvet" />
+            <span className="pb-1 text-[0.95rem]">average guest rating out of 10,<br />from our booking platform</span>
           </Reveal>
-          <ul className="mt-10 border-t border-line">
-            {homes.map((h, k) => (
-              <Reveal as="li" key={h.slug} delay={0.05 * k} className="flex items-baseline justify-between gap-4 border-b border-line py-3.5">
-                <span>{h.name}</span>
-                <span className="font-display text-2xl text-palm-700">{h.rating?.toFixed(1)}</span>
-              </Reveal>
-            ))}
-          </ul>
-          <p className="mt-3 text-sm text-leather/80">Ratings from guests on our booking platform.</p>
         </div>
-
-        <div className="flex flex-col lg:col-span-7 lg:col-start-6">
-          {/* The review as a letter, with a snapshot of the home clipped to its corner */}
-          <div className="relative pr-6 pt-10 md:pr-24">
-            <div className="relative rotate-[-1deg] bg-ivory px-7 pb-10 pt-12 shadow-[0_30px_60px_-34px_rgba(66,18,30,.45)] md:px-12 md:pb-12 md:pt-14">
-              <span aria-hidden className="absolute -top-3 left-10 h-7 w-28 rotate-[-4deg] bg-timeless-300/80" />
-              <p className="font-display text-lg italic text-palm-700 md:pr-28">Dear FirstStay,</p>
-              <div className="mt-4 min-h-[13rem] md:min-h-[14rem] md:pr-28" aria-live="polite">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.figure key={i} initial={reduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}>
-                    <blockquote className="font-display text-[clamp(1.5rem,1.15rem+1.4vw,2.4rem)] font-medium leading-[1.18] text-velvet">{r.quote}</blockquote>
-                    <figcaption className="mt-7 font-display text-xl italic text-velvet">
-                      — {r.name}<span className="mt-1 block font-sans text-[0.9rem] not-italic text-leather">{r.date} · {home?.name}</span>
-                    </figcaption>
-                  </motion.figure>
-                </AnimatePresence>
-              </div>
-            </div>
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={i}
-                aria-hidden
-                initial={reduce ? false : { opacity: 0, rotate: 14, y: -20 }}
-                animate={{ opacity: 1, rotate: 6, y: 0 }}
-                exit={{ opacity: 0, rotate: 10 }}
-                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute -top-2 right-0 w-[min(34%,190px)] bg-ivory p-2.5 pb-9 shadow-[0_20px_40px_-18px_rgba(66,18,30,.5)]"
-              >
-                <div className="relative aspect-square overflow-hidden bg-timeless-300">
-                  <Image src={home?.photos[0].src ?? "/photos/burj-royale-2br/01.jpg"} alt="" fill sizes="190px" className="object-cover" />
-                </div>
-                <p className="absolute inset-x-0 bottom-2 text-center font-display text-sm italic text-leather">{home?.building.split(",")[0]}</p>
-                <span className="absolute -top-3 left-1/2 h-6 w-16 -translate-x-1/2 rotate-[3deg] bg-timeless-300/80" />
-              </motion.div>
-            </AnimatePresence>
-          </div>
-          <div className="mt-10 flex items-center gap-6">
-            <button type="button" onClick={() => go(-1)} aria-label="Previous review" className="flex size-12 items-center justify-center rounded-full border border-line-strong text-velvet transition-colors hover:bg-velvet hover:text-timeless">
-              <ChevronLeft />
-            </button>
-            <button type="button" onClick={() => go(1)} aria-label="Next review" className="flex size-12 items-center justify-center rounded-full border border-line-strong text-velvet transition-colors hover:bg-velvet hover:text-timeless">
-              <ChevronRight />
-            </button>
-            <span className="text-sm tracking-[0.2em] text-leather">0{i + 1} / 0{reviews.length}</span>
-          </div>
-        </div>
+        <Reveal className="mt-12"><GuestBook left={left} right={right} /></Reveal>
       </div>
     </section>
   );
@@ -135,7 +79,7 @@ function FilmStrip() {
       {/* Paper tag */}
       <div className="container-x pointer-events-none absolute inset-x-0 -bottom-6">
         <p className="ml-auto w-fit rotate-[4deg] border border-velvet/40 bg-ivory px-5 py-2 font-display text-lg italic text-velvet shadow-[0_10px_20px_-12px_rgba(66,18,30,.5)] md:mr-[10%]">
-          {"{"} guest moments {"}"}
+          {"{"} inside the homes {"}"}
         </p>
       </div>
     </div>
@@ -146,62 +90,32 @@ function FilmStrip() {
 
 /* ------------------------------------------------------------------ */
 
-const ownerFacts = [
-  { big: "20%", label: "Full management fee: pricing, guests, cleaning, maintenance and payouts." },
-  { big: "5", label: "Channels: Airbnb, Booking.com, Expedia, Vrbo and Tripadvisor, plus direct." },
-  { big: "24/7", label: "Guest care, so your neighbours and your home are looked after." },
-];
-
 export function Owners() {
   return (
-    <section id="owners" aria-labelledby="owners-title" className="scroll-mt-24">
-      {/* Colour-block spread: cream page of text, green page with the photograph in a scalloped frame */}
-      <div className="grid lg:min-h-svh lg:grid-cols-2">
-        <div className="relative flex flex-col justify-center bg-timeless-200 px-5 py-20 md:px-10 lg:py-24 lg:pl-[max(3.5rem,calc((100vw-1440px)/2+3.5rem))] lg:pr-16">
-          <Image src="/brand/monogram.png" alt="" width={40} height={60} aria-hidden className="absolute right-6 top-6 h-12 w-auto opacity-80" />
-          <SectionHead n={8} label="For property owners" />
-          <SplitLines id="owners-title" className="t-h2 mt-6" lines={["Own a home in Dubai?", <span key="b" className="italic-accent">Let us look after it.</span>]} />
-          <Reveal delay={0.15}>
-            <p className="mt-7 max-w-lg text-[1.05rem] leading-relaxed">
-              We manage short-stay homes the way we run our own: <em className="font-display text-[1.15em]">properly furnished</em>, <em className="font-display text-[1.15em]">carefully priced</em> and <em className="font-display text-[1.15em]">kept spotless</em>. In our experience, short lets can earn 20–40% more than a 12-month tenancy.
+    <section id="owners" aria-labelledby="owners-title" className="section-y scroll-mt-24 bg-timeless-200">
+      <div className="container-x grid items-center gap-14 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <SectionHead label="For property owners" />
+          <SplitLines id="owners-title" className="t-h2 mt-6" lines={["Own a home in Dubai?", <span key="b" className="italic-accent">Leave us a key.</span>]} />
+          <Reveal delay={0.1}>
+            <p className="t-body-lg mt-7 max-w-lg">
+              We manage short-stay homes the way we run our own: properly furnished, carefully priced and kept spotless. In our experience, short lets can earn 20&ndash;40% more than a 12-month tenancy.
             </p>
           </Reveal>
-          <dl className="mt-10 grid border-t border-line sm:grid-cols-3">
-            {ownerFacts.map((f, i) => (
-              <Reveal key={f.big} delay={0.08 * i} className="border-b border-line py-6 sm:border-b-0 sm:pr-6">
-                <dt className="font-display text-5xl font-medium text-palm-700">{f.big}</dt>
-                <dd className="mt-3 text-[0.95rem]">{f.label}</dd>
-              </Reveal>
-            ))}
-          </dl>
-          <Reveal delay={0.2} className="mt-10 flex flex-wrap items-center gap-7">
-            <a href={whatsappWith("Hello FirstStay, I'd like to talk about managing my property.")} target="_blank" rel="noopener" className="btn btn-palm">
-              <span>Talk to our team</span>
-            </a>
-            <a href={`mailto:${site.email}?subject=${encodeURIComponent("Property management enquiry")}`} className="paren-link">
-              or email us
-            </a>
-          </Reveal>
         </div>
-
-        <div className="relative flex items-center justify-center overflow-hidden bg-palm-700 px-8 py-20">
-          <Image src="/brand/monogram-light.png" alt="" width={40} height={60} aria-hidden className="absolute right-6 top-6 h-12 w-auto opacity-80" />
-          <div className="relative w-[min(78%,400px)] bg-velvet px-[9%] py-[10%] shadow-[0_40px_70px_-40px_rgba(20,6,10,.7)]">
-            <Unmask>
-              <div className="relative">
-                <svg aria-hidden viewBox="0 0 300 380" className="pointer-events-none absolute inset-[-4%] z-10 size-[108%] overflow-visible text-timeless/60" fill="none">
-                  <path d="M150 12C190 12 205 40 240 40C275 40 290 70 290 105C290 140 270 160 270 190C270 220 290 240 290 275C290 310 275 340 240 340C205 340 190 368 150 368C110 368 95 340 60 340C25 340 10 310 10 275C10 240 30 220 30 190C30 160 10 140 10 105C10 70 25 40 60 40C95 40 110 12 150 12Z" stroke="currentColor" strokeWidth="1" />
-                </svg>
-                <div className="scallop relative aspect-[300/380]">
-                  <Parallax amount={24} className="absolute inset-0">
-                    <Image src="/photos/grand-bleu-elie-saab-2br/03.jpg" alt="Sea-view terrace kitchen at Grand Bleu, Dubai Harbour" fill sizes="(min-width:1024px) 26vw, 70vw" className="object-cover" />
-                  </Parallax>
-                </div>
+        <Reveal className="lg:col-span-7 lg:pl-8">
+          <Agreement
+            title="We look after it all"
+            intro="Everything below is covered by one fee."
+            terms={[["Our fee", "20%"], ["Pricing and guest messages", "included"], ["Cleaning and maintenance", "included"], ["Dubai registration", "included"], ["Listed on", "five sites, plus direct"], ["Guest care", "24/7"]]}
+            action={
+              <div className="flex flex-wrap items-center gap-x-7 gap-y-3 pr-20">
+                <a href={whatsappWith("Hello FirstStay, I'd like to talk about managing my property.")} target="_blank" rel="noopener" className="btn btn-palm"><span>Talk to our team</span></a>
+                <a href={`mailto:${site.email}?subject=${encodeURIComponent("Property management enquiry")}`} className="inline-flex min-h-11 items-center"><span className="paren-link">or email us</span></a>
               </div>
-            </Unmask>
-            <p className="mt-6 text-center font-display text-lg italic text-timeless/85">Grand Bleu, Dubai Harbour</p>
-          </div>
-        </div>
+            }
+          />
+        </Reveal>
       </div>
     </section>
   );
@@ -287,7 +201,7 @@ export function Invitation() {
         <Reveal delay={0.3} className="mt-10 flex flex-wrap gap-4">
           <a href={site.whatsapp} target="_blank" rel="noopener" className="btn btn-light"><span>WhatsApp us</span></a>
           <a href={site.phone.href} className="btn btn-palm"><span>Call {site.phone.display}</span></a>
-          <a href={`mailto:${site.email}`} className="link self-center text-timeless">Email us <ArrowUpRight /></a>
+          <a href={`mailto:${site.email}`} className="inline-flex min-h-11 items-center self-center"><span className="link text-timeless">Email us <ArrowUpRight /></span></a>
         </Reveal>
       </div>
     </section>

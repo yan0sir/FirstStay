@@ -1,141 +1,125 @@
 "use client";
 
 import Image from "next/image";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { AnimatePresence, motion, MotionConfig } from "motion/react";
+import { useEffect, useState } from "react";
+import { homes } from "@/lib/homes";
+import { useBooking } from "../booking/booking";
+import { KeyTag } from "../ds";
 import { introDelay, SplitLines } from "../motion";
-import { BookingBar } from "./booking-bar";
 import { ArrowRight } from "../icons";
+import { BookingBar } from "./booking-bar";
 
-const slides = [
-  { src: "/photos/burj-royale-2br/01.jpg", alt: "Living room facing the Burj Khalifa, Burj Royale", caption: "Living room · Burj Royale, Downtown" },
-  { src: "/photos/grand-bleu-elie-saab-2br/01.jpg", alt: "The private beach at Dubai Harbour", caption: "Private beach · Grand Bleu, Dubai Harbour" },
-  { src: "/photos/creek-rise-1br/01.jpg", alt: "The Dubai skyline across the creek", caption: "The skyline · Creek Rise, Creek Harbour" },
-  { src: "/photos/burj-royale-2br/04.jpg", alt: "Bedroom with a view of the Burj Khalifa", caption: "Bedroom · Burj Royale, Downtown" },
-];
-const SLIDE_MS = 6500;
+/** The view each key opens onto. */
+const views: Record<string, { src: string; alt: string }> = {
+  "burj-royale-2br": { src: "/photos/burj-royale-2br/01.jpg", alt: "Living room facing the Burj Khalifa" },
+  "burj-royale-1br": { src: "/photos/burj-royale-1br/04.jpg", alt: "Balcony above Downtown Dubai" },
+  "grand-bleu-elie-saab-2br": { src: "/photos/grand-bleu-elie-saab-2br/01.jpg", alt: "The private beach at Dubai Harbour" },
+  "creek-rise-1br": { src: "/photos/creek-rise-1br/01.jpg", alt: "The Dubai skyline across the creek" },
+};
 const ease = [0.22, 1, 0.36, 1] as const;
 
 /**
- * Editorial split hero, like a magazine spread: a Palm Green page on the left (intro, a small
- * inset photograph, the title set large at the foot) and a full-height photograph on the right.
- * Text never moves with the scroll; only the photographs drift, so nothing shimmers.
+ * Pick a key. Four keys hang in front of the view; pulling or pressing one opens that home's photograph
+ * and fills in the booking slip, and the key ring further down turns to the same home.
  */
 export function Hero() {
-  const ref = useRef<HTMLElement>(null);
-  const reduce = useReducedMotion();
-  const [i, setI] = useState(0);
+  const b = useBooking();
   const [delay, setDelay] = useState(0.2);
-
-  useEffect(() => setDelay(introDelay() + 0.15), []);
-
+  const [mouse, setMouse] = useState(false);
   useEffect(() => {
-    if (reduce) return;
-    const t = setTimeout(() => setI((n) => (n + 1) % slides.length), SLIDE_MS + (i === 0 ? introDelay() * 1000 : 0));
-    return () => clearTimeout(t);
-  }, [reduce, i]);
-
-  const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const photoY = useTransform(p, [0, 1], reduce ? ["0%", "0%"] : ["0%", "14%"]);
-  const insetY = useTransform(p, [0, 1], reduce ? [0, 0] : [0, -70]);
+    setDelay(introDelay() + 0.15);
+    // Pulling is for a mouse; on touch it would fight with scrolling, so there a tap does it
+    setMouse(matchMedia("(pointer: fine)").matches);
+  }, []);
+  const at = Math.max(0, homes.findIndex((h) => h.slug === b.home));
+  const h = homes[at];
 
   return (
-    <section ref={ref} id="top" aria-label="Welcome" className="relative bg-timeless pt-[72px] md:pt-[84px]">
-      <div className="grid lg:h-[calc(100svh-150px)] lg:min-h-[600px] lg:grid-cols-2">
-        {/* The left page */}
-        <div className="on-dark relative flex flex-col justify-between overflow-hidden bg-palm-700 px-5 pb-14 pt-10 text-timeless md:px-10 md:pb-[84px] lg:pl-[max(3.5rem,calc((100vw-1440px)/2+3.5rem))] lg:pr-14 lg:pt-12">
-          <motion.div
-            initial={reduce ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay, ease }}
-            className="relative z-10 flex items-start justify-between gap-8"
-          >
-            <p className="max-w-[30ch] text-[1.05rem] leading-relaxed text-timeless/90">
-              Four holiday homes in Downtown, Dubai Harbour and Creek Harbour, hosted by our own team and ready before you land.
-            </p>
-            <p className="hidden shrink-0 font-display text-lg italic sm:block">Dubai, UAE</p>
-          </motion.div>
-
-          {/* Inset photograph (sits behind the title, which overlaps its foot) */}
-          <motion.div style={{ y: insetY }} className="pointer-events-none absolute right-[12%] top-[17%] hidden w-[27%] max-w-[260px] lg:block">
-            <motion.div
-              initial={reduce ? false : { clipPath: "inset(100% 0% 0% 0%)" }}
-              animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
-              transition={{ duration: 1.4, delay: delay + 0.25, ease: [0.76, 0, 0.24, 1] }}
-              className="relative aspect-[3/4] overflow-hidden bg-palm"
-            >
-              <Image src="/photos/burj-royale-1br/02.jpg" alt="" fill priority sizes="260px" className="object-cover" />
-            </motion.div>
-          </motion.div>
-
-          <div className="relative z-10 mt-16 lg:mt-0">
+    <MotionConfig reducedMotion="user">
+      <section id="top" aria-label="Welcome" className="relative bg-timeless pt-[72px] md:pt-[84px]">
+        <div className="grid lg:h-[calc(100svh-126px)] lg:min-h-[600px] lg:grid-cols-[5fr_7fr]">
+          <div className="flex flex-col justify-center gap-6 px-5 pb-9 pt-9 md:px-10 lg:gap-9 lg:pb-[84px] lg:pl-[max(3.5rem,calc((100vw-1440px)/2+3.5rem))] lg:pr-10">
             <SplitLines
               as="h1"
               inView={false}
-              delay={delay + 0.1}
-              className="font-display text-[clamp(3.4rem,1.2rem+6.4vw,8.6rem)] font-medium leading-[0.9] tracking-[-0.03em] text-timeless"
+              delay={delay}
+              className="font-display text-[clamp(3.4rem,1.6rem+5vw,7rem)] font-medium leading-[0.9] tracking-[-0.03em] text-velvet"
               lines={["Your key", <span key="b"><span className="italic-accent">to</span> Dubai.</span>]}
             />
-            <motion.div
-              initial={reduce ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 1, delay: delay + 0.6 }}
-              className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-timeless/30 pt-6"
-            >
-              <a href="#homes" className="link">See the four homes <ArrowRight /></a>
-              <p className="font-display text-lg italic text-timeless/85">Hotel comfort, a home of your own.</p>
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: delay + 0.5 }}>
+              <p className="t-body-lg max-w-[34ch]">Four keys, four homes. {mouse ? "Pull" : "Tap"} one to see where it takes you.</p>
+              <div className="mt-6 hidden border-t border-line-strong pt-5 lg:block">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div key={h.slug} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3 }}>
+                    <p className="font-display text-[1.7rem] font-medium italic leading-tight text-velvet">{h.name}</p>
+                    <p className="lining mt-1">{h.neighbourhood}, from AED {h.fromAed.toLocaleString("en-AE")} a night</p>
+                    <Link href={`/stays/${h.slug}`} className="mt-2 inline-flex min-h-11 items-center"><span className="link">Step inside <ArrowRight /></span></Link>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
             </motion.div>
+          </div>
+
+          <div className="relative h-[62svh] min-h-[440px] overflow-hidden bg-timeless-300 lg:h-auto">
+            <AnimatePresence initial={false}>
+              <motion.div
+                key={h.slug}
+                className="absolute inset-0"
+                // The new view opens like a door, from the hinge side
+                initial={{ clipPath: "inset(0% 100% 0% 0%)", zIndex: 1 }}
+                animate={{ clipPath: "inset(0% 0% 0% 0%)", zIndex: 1 }}
+                exit={{ zIndex: 0, opacity: 0.99, transition: { duration: 0.9 } }}
+                transition={{ duration: 0.85, ease: [0.76, 0, 0.24, 1] }}
+              >
+                <Image src={views[h.slug].src} alt={views[h.slug].alt} fill priority={at === 0} sizes="(min-width:1024px) 58vw, 100vw" quality={80} className="object-cover" />
+              </motion.div>
+            </AnimatePresence>
+
+            {/* The rail and its keys */}
+            <div aria-hidden className="absolute inset-x-0 top-5 z-20 h-[7px] border-y border-velvet bg-ivory" />
+            <ul aria-label="Pick a key" className="absolute inset-x-0 bottom-0 top-[25px] z-10 flex justify-around overflow-hidden px-1 md:px-[8%]">
+              {homes.map((x, i) => {
+                const on = i === at;
+                return (
+                  <li key={x.slug} className="pointer-events-none flex w-[92px] justify-center md:w-[104px]">
+                    <motion.button
+                      type="button"
+                      aria-pressed={on}
+                      aria-label={`${x.name}, ${x.neighbourhood}`}
+                      onClick={() => b.setStay({ home: x.slug })}
+                      drag={mouse ? "y" : false}
+                      dragConstraints={{ top: 0, bottom: 0 }}
+                      dragElastic={{ top: 0, bottom: 0.45 }}
+                      onDragEnd={(_, d) => { if (d.offset.y > 30) b.setStay({ home: x.slug }); }}
+                      className={`group pointer-events-auto h-fit origin-top select-none max-md:scale-[.86] ${mouse ? "cursor-grab active:cursor-grabbing" : ""}`}
+                      initial={{ marginTop: -340 }}
+                      animate={{ marginTop: on ? -44 : -118 + (i % 2) * 22 }}
+                      transition={{ type: "spring", stiffness: 90, damping: 9, delay: 0 }}
+                    >
+                      <KeyTag tone={on ? "ivory" : "velvet"} cord={170}>
+                        <span className="font-display text-[1.12rem] font-medium leading-[1.05]">{x.name.split(" ").slice(0, 2).join(" ")}</span>
+                        <span className="mt-1.5 text-[0.85rem] leading-none">{x.bedrooms === 1 ? "1 bedroom" : `${x.bedrooms} bedrooms`}</span>
+                      </KeyTag>
+                    </motion.button>
+                  </li>
+                );
+              })}
+            </ul>
+            {/* Phones: which home the key opened */}
+            <Link href={`/stays/${h.slug}`} className="absolute inset-x-4 bottom-4 z-20 flex min-h-16 items-center justify-between gap-4 bg-ivory px-5 py-3 lg:hidden">
+              <span><span className="block font-display text-[1.35rem] font-medium italic leading-tight text-velvet">{h.name}</span><span className="lining text-[0.95rem]">from AED {h.fromAed.toLocaleString("en-AE")} a night</span></span>
+              <ArrowRight className="size-5 shrink-0 text-velvet" />
+            </Link>
           </div>
         </div>
 
-        {/* The right page: full-height photograph */}
-        <motion.div
-          initial={reduce ? false : { clipPath: "inset(0% 0% 0% 100%)" }}
-          animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
-          transition={{ duration: 1.5, delay: delay - 0.05, ease: [0.76, 0, 0.24, 1] }}
-          className="relative h-[68svh] overflow-hidden bg-timeless-300 lg:h-auto"
-        >
-          <motion.div style={{ y: photoY }} className="absolute inset-[-8%_0] will-change-transform">
-            <AnimatePresence initial={false}>
-              <motion.div
-                key={i}
-                className="absolute inset-0"
-                initial={{ opacity: 0, scale: 1.08 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, transition: { duration: 1.6, ease: "easeInOut" } }}
-                transition={{ opacity: { duration: 1.6, ease: "easeInOut" }, scale: { duration: SLIDE_MS / 1000 + 1.6, ease: "linear" } }}
-              >
-                <Image src={slides[i].src} alt={slides[i].alt} fill priority={i === 0} sizes="(min-width:1024px) 50vw, 100vw" quality={80} className="object-cover" />
-              </motion.div>
-            </AnimatePresence>
-          </motion.div>
-          <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-[linear-gradient(0deg,rgba(40,12,18,.55),rgba(40,12,18,0))]" />
-
-          {/* Caption + slide progress */}
-          <div className="pointer-events-none absolute bottom-8 left-6 right-6 text-timeless md:bottom-[84px] md:left-10">
-            <p className="text-[0.72rem] tracking-[0.2em] opacity-85">{String(i + 1).padStart(2, "0")} / {String(slides.length).padStart(2, "0")}</p>
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.p key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }} className="mt-2 font-display text-xl italic">
-                {slides[i].caption}
-              </motion.p>
-            </AnimatePresence>
-            <div className="mt-4 flex gap-1.5" aria-hidden>
-              {slides.map((s, n) => (
-                <span key={s.src} className="relative h-px w-10 overflow-hidden bg-timeless/35">
-                  {n === i && !reduce && (
-                    <motion.span className="absolute inset-0 origin-left bg-timeless" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: SLIDE_MS / 1000 + (i === 0 ? introDelay() : 0), ease: "linear" }} />
-                  )}
-                </span>
-              ))}
-            </div>
-          </div>
+        <div className="relative z-20 -mt-[42px] hidden md:block"><BookingBar delay={delay + 0.6} /></div>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: delay + 0.4, ease }} className="px-5 pb-4 pt-5 md:hidden">
+          <button type="button" onClick={() => b.open(h.slug)} className="btn btn-primary w-full"><span>Find your dates</span></button>
         </motion.div>
-      </div>
-
-      {/* Booking bar straddles the foot of the spread */}
-      <div className="relative z-20 -mt-[42px] hidden md:block">
-        <BookingBar delay={delay + 0.7} />
-      </div>
-    </section>
+      </section>
+    </MotionConfig>
   );
 }

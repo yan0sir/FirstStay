@@ -83,7 +83,7 @@ export function Reveal({ children, delay = 0, y = 24, className = "", as = "div"
   const M = motion[as];
   return (
     <M
-      className={className}
+      className={`motion-in ${className}`}
       initial={reduce ? false : { opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "0px 0px -10% 0px" }}
@@ -106,7 +106,7 @@ export function SplitLines({ lines, className = "", delay = 0, as: Tag = "h2", i
       {lines.map((line, i) => (
         <span key={i} className="block overflow-hidden pb-[0.26em] -mb-[0.26em]">
           <motion.span
-            className="block"
+            className="motion-in block"
             initial={reduce ? false : { y: "130%" }}
             animate={show ? { y: "0%" } : undefined}
             transition={{ duration: 1.15, delay: delay + i * 0.11, ease }}
@@ -124,7 +124,7 @@ export function Unmask({ children, delay = 0, className = "" }: { children: Reac
   const reduce = useReducedMotion();
   return (
     <motion.div
-      className={className}
+      className={`motion-in ${className}`}
       initial={reduce ? false : { clipPath: "inset(100% 0% 0% 0%)" }}
       whileInView={{ clipPath: "inset(0% 0% 0% 0%)" }}
       viewport={{ once: true, margin: "0px 0px -10% 0px" }}

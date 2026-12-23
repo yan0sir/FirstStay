@@ -5,6 +5,7 @@
  *   .double-line the logo's two fine lines, following those corners
  *   .cord        something always hangs, leans or slips out of its frame
  */
+@keyframes ds-rise { from { opacity: 0; transform: translateY(16px); } }
 @keyframes ds-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
 
 @layer components {
