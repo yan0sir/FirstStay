@@ -7,6 +7,7 @@ import { averageRating, homes, reviews } from "@/lib/homes";
 import { faqs } from "@/lib/faq";
 import { site, whatsappWith } from "@/lib/site";
 import { SectionHead } from "../section-head";
+import { HangingRail } from "./hanging-rail";
 import { Agreement, GuestBook } from "../ds";
 import { Parallax, Reveal, SplitLines } from "../motion";
 import { ArrowUpRight, Plus } from "../icons";
@@ -32,7 +33,7 @@ export function Reviews() {
   const [left, right] = reviews.map((r) => ({ ...r, home: homes.find((h) => h.slug === r.home)?.name ?? "" }));
   return (
     <section id="reviews" aria-labelledby="reviews-title" className="scroll-mt-24 pb-[5.5rem] md:pb-[8.5rem]">
-      <FilmStrip />
+      <HangingRail />
       <div className="container-x mt-20 md:mt-28">
         <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-8">
           <div>
@@ -49,44 +50,6 @@ export function Reviews() {
     </section>
   );
 }
-
-const strip = [
-  "burj-royale-2br/02", "grand-bleu-elie-saab-2br/02", "creek-rise-1br/03", "burj-royale-1br/01",
-  "grand-bleu-elie-saab-2br/04", "creek-rise-1br/04", "burj-royale-2br/03", "burj-royale-1br/05",
-];
-
-/** A strip of film running across the page, with a paper tag pinned on it. */
-function FilmStrip() {
-  const frames = (hidden: boolean) => (
-    <div className="flex shrink-0 gap-3 pr-3" aria-hidden={hidden}>
-      {strip.map((p) => (
-        <div key={p} className="relative h-[120px] w-[180px] shrink-0 overflow-hidden bg-velvet-700 md:h-[150px] md:w-[220px]">
-          <Image src={`/photos/${p}.jpg`} alt="" fill sizes="220px" className="object-cover sepia-[.15]" />
-        </div>
-      ))}
-    </div>
-  );
-  return (
-    <div className="relative">
-      <div className="marquee relative -mx-[3%] w-[106%] -rotate-[1.2deg] overflow-hidden bg-velvet py-[26px] shadow-[0_20px_40px_-24px_rgba(66,18,30,.6)]">
-        <div aria-hidden className="sprockets absolute inset-x-0 top-[8px]" />
-        <div aria-hidden className="sprockets absolute inset-x-0 bottom-[8px]" />
-        <div className="marquee-track flex w-max [animation-duration:70s]">
-          {frames(true)}
-          {frames(true)}
-        </div>
-      </div>
-      {/* Paper tag */}
-      <div className="container-x pointer-events-none absolute inset-x-0 -bottom-6">
-        <p className="ml-auto w-fit rotate-[4deg] border border-velvet/40 bg-ivory px-5 py-2 font-display text-lg italic text-velvet shadow-[0_10px_20px_-12px_rgba(66,18,30,.5)] md:mr-[10%]">
-          {"{"} inside the homes {"}"}
-        </p>
-      </div>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
 
 /* ------------------------------------------------------------------ */
 
