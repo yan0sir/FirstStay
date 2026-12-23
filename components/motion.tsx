@@ -104,10 +104,10 @@ export function SplitLines({ lines, className = "", delay = 0, as: Tag = "h2", i
   return (
     <Tag ref={ref} id={id} className={className}>
       {lines.map((line, i) => (
-        <span key={i} className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
+        <span key={i} className="block overflow-hidden pb-[0.26em] -mb-[0.26em]">
           <motion.span
             className="block"
-            initial={reduce ? false : { y: "105%" }}
+            initial={reduce ? false : { y: "130%" }}
             animate={show ? { y: "0%" } : undefined}
             transition={{ duration: 1.15, delay: delay + i * 0.11, ease }}
           >

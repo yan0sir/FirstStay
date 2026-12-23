@@ -1,0 +1,80 @@
+/*
+ * FirstStay design system, "The Front Desk". Shapes shared by components/ds.
+ * Three signatures, all taken from the logo and the engraved drawings:
+ *   .notch       corners bitten inwards, like a door hanger or a ticket
+ *   .double-line the logo's two fine lines, following those corners
+ *   .cord        something always hangs, leans or slips out of its frame
+ */
+@keyframes ds-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+
+@layer components {
+  .notch {
+    --n: 22px;
+    -webkit-mask:
+      linear-gradient(#000 0 0) 50% 0 / calc(100% - 2 * var(--n)) 100% no-repeat,
+      radial-gradient(circle at 0 0, #0000 var(--n), #000 calc(var(--n) + .5px)) 0 0 / 51% 51% no-repeat,
+      radial-gradient(circle at 100% 0, #0000 var(--n), #000 calc(var(--n) + .5px)) 100% 0 / 51% 51% no-repeat,
+      radial-gradient(circle at 0 100%, #0000 var(--n), #000 calc(var(--n) + .5px)) 0 100% / 51% 51% no-repeat,
+      radial-gradient(circle at 100% 100%, #0000 var(--n), #000 calc(var(--n) + .5px)) 100% 100% / 51% 51% no-repeat;
+    mask:
+      linear-gradient(#000 0 0) 50% 0 / calc(100% - 2 * var(--n)) 100% no-repeat,
+      radial-gradient(circle at 0 0, #0000 var(--n), #000 calc(var(--n) + .5px)) 0 0 / 51% 51% no-repeat,
+      radial-gradient(circle at 100% 0, #0000 var(--n), #000 calc(var(--n) + .5px)) 100% 0 / 51% 51% no-repeat,
+      radial-gradient(circle at 0 100%, #0000 var(--n), #000 calc(var(--n) + .5px)) 0 100% / 51% 51% no-repeat,
+      radial-gradient(circle at 100% 100%, #0000 var(--n), #000 calc(var(--n) + .5px)) 100% 100% / 51% 51% no-repeat;
+  }
+
+  /* Decorative overlay: <span class="double-line" />. Colour comes from currentColor. */
+  .double-line { --n: 22px; --gap: 5px; position: absolute; inset: 9px; pointer-events: none; }
+  .double-line::before, .double-line::after {
+    content: ""; position: absolute; inset: 0;
+    --a: calc(var(--n) - 1px);
+    background:
+      radial-gradient(circle at 0 0, #0000 var(--a), currentColor var(--a) var(--n), #0000 calc(var(--n) + .5px)) 0 0 / calc(var(--n) + 1px) calc(var(--n) + 1px) no-repeat,
+      radial-gradient(circle at 100% 0, #0000 var(--a), currentColor var(--a) var(--n), #0000 calc(var(--n) + .5px)) 100% 0 / calc(var(--n) + 1px) calc(var(--n) + 1px) no-repeat,
+      radial-gradient(circle at 0 100%, #0000 var(--a), currentColor var(--a) var(--n), #0000 calc(var(--n) + .5px)) 0 100% / calc(var(--n) + 1px) calc(var(--n) + 1px) no-repeat,
+      radial-gradient(circle at 100% 100%, #0000 var(--a), currentColor var(--a) var(--n), #0000 calc(var(--n) + .5px)) 100% 100% / calc(var(--n) + 1px) calc(var(--n) + 1px) no-repeat,
+      linear-gradient(currentColor, currentColor) 50% 0 / calc(100% - 2 * var(--n)) 1px no-repeat,
+      linear-gradient(currentColor, currentColor) 50% 100% / calc(100% - 2 * var(--n)) 1px no-repeat,
+      linear-gradient(currentColor, currentColor) 0 50% / 1px calc(100% - 2 * var(--n)) no-repeat,
+      linear-gradient(currentColor, currentColor) 100% 50% / 1px calc(100% - 2 * var(--n)) no-repeat;
+    opacity: .75;
+  }
+  .double-line::after { inset: var(--gap); opacity: .4; }
+  .double-line.single::after { display: none; }
+
+  /* Two rules, 3px apart: section breaks, field underlines, the mantel shelf */
+  .double-rule { height: 5px; border-block: 1px solid currentColor; }
+
+  /* A tag on a cord: swings from its hole when the card it hangs on is hovered or focused */
+  .swing { transform-origin: 50% 0; transition: transform .9s cubic-bezier(.3, 1.9, .5, .9); }
+  .group:hover .swing, .group:focus-visible .swing, .swing:hover { transform: rotate(var(--swing, -7deg)); }
+
+  /* Bill: torn-off lower edge */
+  .torn {
+    -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / 14px 7px repeat-x, linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 6.5px) no-repeat;
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / 14px 7px repeat-x, linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 6.5px) no-repeat;
+  }
+
+  /* Dotted leader between a label and its value */
+  .leader { flex: 1; min-width: 1.5rem; height: 1px; align-self: flex-end; margin-bottom: .45em; background: repeating-linear-gradient(90deg, currentColor 0 1.5px, #0000 1.5px 7px); opacity: .55; }
+
+  /* Key sleeve: thumb-cut at the top edge */
+  .thumb-cut {
+    -webkit-mask: radial-gradient(circle at 50% -6px, #0000 30px, #000 30.5px);
+    mask: radial-gradient(circle at 50% -6px, #0000 30px, #000 30.5px);
+  }
+
+  .lining { font-variant-numeric: lining-nums; }
+
+  /* Fields: ledger line underneath, doubled in Palm on focus and in Velvet on error */
+  .ds-field {
+    width: 100%; min-height: 3.25rem; padding: .5rem .15rem; background: transparent; color: var(--color-velvet);
+    border: 0; border-bottom: 1px solid var(--color-leather); border-radius: 0; font-size: 1.125rem;
+    box-shadow: 0 0 0 0 #0000; transition: box-shadow .3s var(--ease-soft), border-color .3s;
+  }
+  .ds-field::placeholder { color: var(--color-leather); opacity: 1; }
+  .ds-field:hover { border-color: var(--color-velvet); }
+  .ds-field:focus-visible { outline: none; border-color: var(--color-palm-700); box-shadow: 0 3px 0 var(--color-timeless), 0 5px 0 var(--color-palm-700); }
+  .ds-field[aria-invalid="true"] { border-color: var(--color-velvet); box-shadow: 0 3px 0 var(--color-timeless), 0 5px 0 var(--color-velvet); }
+}

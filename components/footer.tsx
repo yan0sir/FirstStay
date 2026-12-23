@@ -1,70 +1,36 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { homes } from "@/lib/homes";
 import { nav, site } from "@/lib/site";
-import { Monogram } from "./brand";
+import { Directory } from "./ds";
 import { Reveal } from "./motion";
-import { ArrowRight, ArrowUpRight } from "./icons";
+import { ArrowRight } from "./icons";
 
 export function Footer() {
   return (
     <>
       <Newsletter />
-      <footer className="on-dark bg-velvet text-timeless/85">
-        <div className="container-x grid gap-12 pb-10 pt-20 md:grid-cols-12 md:pt-24">
-          <div className="md:col-span-4">
-            <Monogram tone="light" className="h-20 w-auto" />
-            <p className="mt-6 max-w-xs">Holiday homes in Downtown Dubai, Dubai Harbour and Dubai Creek Harbour. A key to serenity.</p>
-          </div>
-          <FooterCol title="Stay" className="md:col-span-3">
-            {homes.map((h) => (
-              <li key={h.slug}><Link href={`/stays/${h.slug}`} className="hover:text-timeless">{h.name}</Link></li>
-            ))}
-          </FooterCol>
-          <FooterCol title="Explore" className="md:col-span-2">
-            {nav.slice(1, 6).map((n) => (
-              <li key={n.href}><Link href={n.href} className="hover:text-timeless">{n.label}</Link></li>
-            ))}
-          </FooterCol>
-          <FooterCol title="Contact" className="md:col-span-3">
-            <li><a href={site.phone.href} className="hover:text-timeless">{site.phone.display}</a></li>
-            <li><a href={`mailto:${site.email}`} className="hover:text-timeless">{site.email}</a></li>
-            <li><a href={site.whatsapp} target="_blank" rel="noopener" className="hover:text-timeless">WhatsApp</a></li>
-            <li className="pt-2">
+      {/* Room at the foot on phones for the floating booking button */}
+      <footer className="bg-velvet max-md:pb-20">
+        <Directory
+          tag={<><span className="font-display text-[1.25rem] italic leading-tight">Guest line</span><span className="mt-1.5 text-[0.8rem] leading-tight">day and night</span></>}
+          columns={[
+            { title: "Homes", links: homes.map((h) => ({ label: h.name, href: `/stays/${h.slug}` })) },
+            { title: "The house", links: nav.slice(1, 6) },
+            { title: "Reach us", links: [{ label: site.phone.display, href: site.phone.href }, { label: "WhatsApp", href: site.whatsapp }, { label: site.email, href: `mailto:${site.email}` }] },
+            { title: "Follow", links: site.social.map(({ label, href }) => ({ label, href })) },
+          ]}
+          foot={
+            <>
+              <p>© {new Date().getFullYear()} {site.name}</p>
               <address className="not-italic">{site.address.full}</address>
-            </li>
-            <li className="text-sm text-timeless/65">{site.hours}</li>
-          </FooterCol>
-        </div>
-
-        <div className="container-x">
-          <div className="flex flex-wrap gap-x-8 gap-y-3 border-y border-timeless/20 py-6">
-            {site.social.map((s) => (
-              <a key={s.href} href={s.href} target="_blank" rel="noopener" className="group inline-flex items-center gap-2 text-timeless">
-                {s.label} <span className="text-timeless/60">{s.handle}</span>
-                <ArrowUpRight className="size-4 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </a>
-            ))}
-          </div>
-        </div>
-
-        <div className="container-x flex flex-col gap-2 pb-28 pt-8 text-sm md:pb-8 text-timeless/60 md:flex-row md:justify-between">
-          <p>© {new Date().getFullYear()} FirstStay Holiday Homes, Dubai, United Arab Emirates.</p>
-          <p>Prices in AED. Secure payments on our booking page.</p>
-        </div>
+              <p>{site.hours}</p>
+            </>
+          }
+        />
       </footer>
     </>
-  );
-}
-
-function FooterCol({ title, children, className = "" }: { title: string; children: React.ReactNode; className?: string }) {
-  return (
-    <div className={className}>
-      <p className="eyebrow mb-5">{title}</p>
-      <ul className="space-y-2">{children}</ul>
-    </div>
   );
 }
 

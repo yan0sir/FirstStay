@@ -5,6 +5,8 @@ import { Hero } from "@/components/home/hero";
 import { Marquee } from "@/components/home/intro";
 import { BookCta, Facilities, Statement } from "@/components/home/story";
 import { Collection } from "@/components/home/collection";
+import { TariffBoard } from "@/components/ds";
+import { homes } from "@/lib/homes";
 import { Rooms } from "@/components/home/rooms";
 import { Places } from "@/components/home/homes";
 import { Escape } from "@/components/home/escape";
@@ -30,6 +32,7 @@ export default function HomePage() {
         <Statement />
         <Escape />
         <Collection />
+        <section aria-label="Prices" className="container-x pb-[5.5rem] md:pb-[8.5rem]"><TariffBoard homes={homes} title="Four homes, four prices" /></section>
         <Rooms />
         <Facilities />
         <Places />

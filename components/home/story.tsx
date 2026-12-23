@@ -3,12 +3,13 @@
 import Image from "next/image";
 import { motion, useReducedMotion, useScroll } from "motion/react";
 import { useRef } from "react";
-import { useBooking, useStaySummary, GuestStepper } from "../booking/booking";
+import { useBooking } from "../booking/booking";
+import { StaySlip } from "./stay-slip";
 import { Illustration, KeyReveal } from "../illustration";
 import { OvalPattern } from "../brand";
 import { SectionHead } from "../section-head";
 import { Parallax, Reveal, ScrollWord, SplitLines, Unmask } from "../motion";
-import { BrandIcon, Calendar } from "../icons";
+import { BrandIcon } from "../icons";
 
 const statement =
   "We look after four homes in Dubai the way we would want to be looked after: fresh hotel linen, a stocked kitchen, fast Wi-Fi and someone on call at any hour.";
@@ -192,8 +193,6 @@ const steps = [
 
 /** N° 07: the booking moment. The key illustration animates; booking controls sit right beside it. */
 export function BookCta() {
-  const b = useBooking();
-  const { dates, nights } = useStaySummary();
   const reduce = useReducedMotion();
   return (
     <section id="book" data-booking-zone aria-labelledby="book-title" className="section-y relative scroll-mt-24 overflow-hidden bg-ivory">
@@ -209,24 +208,7 @@ export function BookCta() {
             <p className="t-body-lg mt-6 max-w-md">Book directly with the team that hosts you, and we&rsquo;ll have everything ready when you arrive.</p>
           </Reveal>
 
-          <Reveal delay={0.2} className="mt-10 border border-line-strong bg-timeless/60 backdrop-blur-sm">
-            <div className="grid sm:grid-cols-[1fr_auto]">
-              <button type="button" onClick={() => b.open()} className="flex items-center gap-4 border-b border-line-strong px-5 py-4 text-left transition-colors hover:bg-timeless sm:border-b-0 sm:border-r">
-                <Calendar className="size-5 shrink-0 text-palm-700" />
-                <span className="flex flex-col">
-                  <span className="text-[0.68rem] font-medium uppercase tracking-[0.22em] text-leather">Dates</span>
-                  <span className="text-velvet">{dates || "Add your dates"}{nights > 0 ? ` · ${nights} nights` : ""}</span>
-                </span>
-              </button>
-              <div className="flex items-center justify-between gap-4 px-5 py-3">
-                <span className="text-[0.68rem] font-medium uppercase tracking-[0.22em] text-leather sm:hidden">Guests</span>
-                <GuestStepper size="sm" />
-              </div>
-            </div>
-            <button type="button" onClick={() => (b.checkIn && b.checkOut ? b.go() : b.open())} className="btn btn-primary w-full">
-              <span>{b.checkIn && b.checkOut ? "Check availability" : "Find your dates"}</span>
-            </button>
-          </Reveal>
+          <Reveal delay={0.2} className="mt-10"><StaySlip stacked /></Reveal>
 
           <ol className="mt-12 grid gap-8 sm:grid-cols-3">
             {steps.map((s, i) => (
