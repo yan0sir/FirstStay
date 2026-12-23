@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Lockup } from "@/components/brand";
+import { Lockup, Monogram } from "@/components/brand";
 import {
-  Agreement, AmenityTile, AreaMap, Bill, BookingSlip, BracketLink, Button, CallingCard, Check, Directory, DoorHanger, DoubleLine, EmptyState, Envelope, Fact, Field, Folders, GalleryWall, GuestBook, GuestLetter, HomeCard, Invitation, KeyRack, KeyRoute, KeySleeve,
-  KeyTag, LoadingCard, Mantel, Matchbox, MenuCard, NextHome, Notice, Overlap, Pager, Paper, PlaceLabel, PlaceStamp, Postcard, Question, Rail, Register, ScoreNote, Screen, ServiceCard, Spread, StampSheet, StayDates, Stepper, Tabletop, TagCard, TagChoice, TariffBoard, Ticket, Vignette,
+  Agreement, AmenityTile, AreaMap, Bill, BookingSlip, BracketLink, Button, CallingCard, CapsuleFob, Check, Directory, DoorHanger, DoubleLine, EmptyState, Envelope, Fact, Field, Folders, FrontDoor, GalleryWall, GuestBook, GuestLetter, HomeCard, Invitation, KeyBunch, KeyCutter, KeyFolder, KeyPaper, KeyRack, KeyRoute, KeyRule, KeySleeve,
+  KeyTag, KeyWall, LoadingCard, LogoKey, LogoPart, Mantel, Matchbox, MenuCard, NextHome, Notice, Overlap, Pager, Paper, PlaceLabel, PlaceStamp, Postcard, Question, Rail, Register, ScoreNote, Screen, ServiceCard, Spread, StampSheet, StayDates, Stepper, Tabletop, TagCard, TagChoice, TariffBoard, Ticket, Vignette,
 } from "@/components/ds";
 import { homes, neighbourhoods, reviews } from "@/lib/homes";
 import { nav as siteNav, site } from "@/lib/site";
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/design-system" },
 };
 
-const nav = [["Idea", "#idea"], ["Colour", "#colour"], ["Type", "#type"], ["Cards", "#cards"], ["More cards", "#more-cards"], ["Layouts", "#layouts"], ["More layouts", "#more-layouts"], ["Working pages", "#working"], ["Controls", "#controls"]];
+const nav = [["Idea", "#idea"], ["Colour", "#colour"], ["Type", "#type"], ["Cards", "#cards"], ["More cards", "#more-cards"], ["Keys", "#keys"], ["Layouts", "#layouts"], ["More layouts", "#more-layouts"], ["Working pages", "#working"], ["Controls", "#controls"]];
 
 /* Contrast is worked out here from the hex values, so the figures on the page can't drift from the palette. */
 const lum = (hex: string) => {
@@ -237,6 +237,51 @@ export default function DesignSystemPage() {
                 <AmenityTile icon="tv" name="Television" detail={'65" OLED with Netflix'} /><AmenityTile icon="bathroom" name="Bathrooms" detail="Two, one with a bath" />
               </div>
             </Spec>
+          </div>
+        </Section>
+
+        <Section id="keys" title="The logo is a key" intro="The S is the bow, the 1 is the shaft and its foot is the teeth. These pieces are traced from the logo file. Use them freely around the site, and leave the logo itself whole.">
+          <div className="space-y-28">
+            <div id="keys-parts">
+              <Spec name="LogoPart, LogoKey" when="Ornament. Take one part at a time, and never put two together to make a new logo.">
+                <div className="grid items-end gap-x-10 gap-y-12 lg:grid-cols-[auto_1fr]">
+                  <div className="flex flex-col items-center gap-5 lg:border-r lg:border-line-strong lg:pr-16"><Monogram className="h-[360px] w-auto" /><span className="font-display text-lg italic text-velvet">The logo, whole</span></div>
+                  <ul className="grid grid-cols-2 items-end gap-x-6 gap-y-12 text-center sm:grid-cols-5">
+                    {([["s", "The bow", "h-[130px] text-velvet"], ["one", "The shaft", "h-[300px] text-palm"], ["teeth", "The teeth", "h-[96px] text-palm"], ["capsule", "The capsule", "h-[300px] text-velvet"], ["diamond", "The diamond", "h-[44px] text-palm"]] as const).map(([part, label, c]) => (
+                      <li key={part} className="flex flex-col items-center gap-5"><LogoPart part={part} className={`w-auto ${c}`} /><span className="font-display text-lg italic text-velvet">{label}</span></li>
+                    ))}
+                  </ul>
+                </div>
+              </Spec>
+            </div>
+            <div id="keys-wall"><Spec name="KeyWall, HomeKey" when="One key per home: the tower, the diamond, the sea and the sunrise. The teeth are always the logo's."><KeyWall homes={homes} /></Spec></div>
+            <div id="keys-doors">
+              <Spec name="FrontDoor" when="Up to three homes. Turn the key and the door opens on the photograph.">
+                <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-3"><FrontDoor home={royale2} /><FrontDoor home={bleu} tone="palm" defaultOpen /><FrontDoor home={creek} /></div>
+              </Spec>
+            </div>
+            <div id="keys-hang" className="grid gap-x-12 gap-y-20 xl:grid-cols-12">
+              <Spec name="KeyBunch" when="A confirmed stay. The keys fan out." className="xl:col-span-5"><KeyBunch home={bleu} className="mx-auto" /></Spec>
+              <Spec name="CapsuleFob" when="A number worth hanging up, in the logo's own frame." className="xl:col-span-7">
+                <div className="flex justify-center gap-x-1 border-t-[7px] border-velvet sm:gap-x-10">
+                  {([["velvet", "4", "homes", 40], ["palm", "24/7", "guest line", 84], ["ivory", "3 pm", "check-in", 56]] as const).map(([tone, big, small, cord]) => (
+                    <div key={small} className="group"><CapsuleFob tone={tone} cord={cord}><span className="lining font-display text-[2.1rem] font-medium leading-none">{big}</span><span className="mt-2 leading-none">{small}</span></CapsuleFob></div>
+                  ))}
+                </div>
+              </Spec>
+            </div>
+            <div id="keys-cutter"><Spec name="KeyCutter" when="Booking progress. Each finished step cuts a tooth."><KeyCutter defaultDone={2} steps={[["Pick a home", "Four to choose from"], ["Choose dates", "Check-in from 3 pm"], ["Add guests", "Up to four"]]} /></Spec></div>
+            <div id="keys-folder" className="grid gap-x-12 gap-y-20 xl:grid-cols-12">
+              <Spec name="KeyFolder" when="Booking confirmed. The card slides out of its pocket." className="xl:col-span-6"><KeyFolder home={creek} checkIn="Thursday, from 3 pm" checkOut="Sunday, by 11 am" className="mx-auto w-full max-w-[540px]" /></Spec>
+              <Spec name="KeyPaper" when="Lining: behind a panel, inside an envelope, under a footer." className="xl:col-span-6">
+                <div className="grid gap-4"><div className="bg-velvet text-timeless"><KeyPaper cols={8} rows={1} /></div><div className="grid grid-cols-2 gap-4"><div className="bg-palm-700 text-timeless"><KeyPaper cols={4} rows={1} /></div><div className="bg-ivory text-velvet"><KeyPaper cols={4} rows={1} /></div></div></div>
+              </Spec>
+            </div>
+            <div id="keys-rule">
+              <Spec name="KeyRule" when="Between two sections, once or twice on a page. It stretches to any width.">
+                <div className="space-y-10"><KeyRule /><div className="flex items-center gap-10"><KeyRule tone="velvet" /><LogoKey tone="palm" className="h-24 shrink-0" /></div><div className="bg-velvet px-6 py-8 md:px-12"><KeyRule tone="light" /></div></div>
+              </Spec>
+            </div>
           </div>
         </Section>
 

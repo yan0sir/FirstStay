@@ -10,7 +10,7 @@ import { HomeCard, KeyRack, Button } from "@/components/ds";
 ## Three habits
 
 1. **Two fine lines.** The logo's double line frames cards, underlines a focused field and closes a bill. Never one heavy border.
-2. **Bitten corners.** Corners curve inwards (`.notch`, size with `--n`). No rounded corners; ovals belong to the drawings.
+2. **Bitten corners.** Corners curve inwards (`.notch`, size with `--n`). No rounded corners; ovals belong to the drawings and the keys.
 3. **One thing gets out.** Exactly one part of a component crosses its edge, and that part is what moves.
 
 ## Colour
@@ -59,12 +59,21 @@ Brand Palm #7B826C is for drawings and lines only: cream text on it is too faint
 | On to the next home | `NextHome` |
 | Loading, nothing found | `LoadingCard`, `EmptyState` |
 | Footer | `Directory` |
+| Show several homes playfully | `KeyWall`, or `FrontDoor` for up to three |
+| Booking progress | `KeyCutter` (three steps) |
+| Booking confirmed | `KeyFolder`, `KeyBunch` |
+| One number, hung up | `CapsuleFob` |
+| Section break | `KeyRule`, twice a page at most |
+| Lining and backgrounds | `KeyPaper` |
+| Ornament from the logo | `LogoKey`, `LogoPart` |
 | New card shape | `Paper` + `Vignette` or `KeyTag` |
 
 Controls: `Button`, `BracketLink`, `Field`, `TagChoice`, `Check`, `Stepper`, `Pager`, `Question`, `Notice`.
 
 ## Rules
 
+- Keys are traced from `assets/logo/FirstStay-Logo.pdf` (`components/ds/logo-paths.ts`). Use parts as ornament; never recombine them into a new logo. The logo itself is `Monogram` or `Lockup`.
+- `LogoKey` in two colours goes on light paper only. On Velvet or Palm use `tone="light"`.
 - One card per job on a page. Pick `HomeCard` or `Ticket` or `TagCard`, not all three.
 - The Burj drawing is the Burj Al Arab. Never use it to stand for Downtown.
 - One red button per view. Second action is Palm or outline; the quiet one is a `BracketLink`.

@@ -6,6 +6,8 @@ export * from "./layouts";
 export * from "./layouts-more";
 export * from "./controls";
 export { DoorHanger } from "./door-hanger";
+export * from "./keys";
+export { FrontDoor, KeyCutter, KeyWall } from "./keys-moving";
 export { KeyRack } from "./key-rack";
 
 export * from "./cards-desk";

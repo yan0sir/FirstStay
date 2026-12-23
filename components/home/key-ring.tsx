@@ -5,7 +5,7 @@ import { AnimatePresence, motion, MotionConfig, useMotionValue, useTransform } f
 import { useRef } from "react";
 import { homes } from "@/lib/homes";
 import { useBooking } from "../booking/booking";
-import { TagCard } from "../ds";
+import { HomeKey, KeyRule, TagCard } from "../ds";
 import { SectionHead } from "../section-head";
 import { SplitLines } from "../motion";
 import { ArrowRight, ChevronLeft, ChevronRight } from "../icons";
@@ -33,7 +33,15 @@ export function KeyRing() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <section id="homes" data-booking-zone aria-labelledby="homes-title" className="section-y relative scroll-mt-24 overflow-x-clip">
+      <section id="homes" data-booking-zone aria-labelledby="homes-title" className="relative scroll-mt-24 overflow-x-clip pb-[5.5rem] pt-14 md:pb-[8.5rem] md:pt-20">
+        {/* The key slides in from the left as the section arrives */}
+        <motion.div
+          className="motion-in container-x mb-14 md:mb-20"
+          initial={{ clipPath: "inset(0% 100% 0% 0%)" }}
+          whileInView={{ clipPath: "inset(0% 0% 0% 0%)" }}
+          viewport={{ once: true, margin: "0px 0px -12% 0px" }}
+          transition={{ duration: 1.6, ease: [0.76, 0, 0.24, 1] }}
+        ><KeyRule /></motion.div>
         <div className="container-x grid items-center gap-y-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <SectionHead label="The key ring" />
@@ -98,11 +106,14 @@ export function KeyRing() {
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={h.slug} initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.28 }}>
                 <p className="t-body-lg min-h-[3.2em]">{h.hook}</p>
-                <dl className="lining mt-5 space-y-2.5 border-t border-line pt-5">
+                <div className="mt-5 flex items-center gap-7 border-t border-line pt-6">
+                  <HomeKey home={h} className={`h-[190px] w-auto shrink-0 ${at % 2 ? "text-palm-700" : "text-velvet"}`} />
+                <dl className="lining min-w-0 flex-1 space-y-2.5">
                   {[["Bedrooms", h.bedrooms], ["Guests", `up to ${h.guests}`], ["Guest score", h.rating?.toFixed(1)], ["A night, from", `AED ${h.fromAed.toLocaleString("en-AE")}`]].filter(([, v]) => v).map(([k, v]) => (
                     <div key={k} className="flex gap-2"><dt>{k}</dt><span aria-hidden className="leader" /><dd className="font-medium text-velvet">{v}</dd></div>
                   ))}
                 </dl>
+                </div>
                 <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-3">
                   <button type="button" onClick={() => b.open(h.slug)} className="btn btn-primary"><span>Check dates</span></button>
                   <Link href={`/stays/${h.slug}`} className="inline-flex min-h-11 items-center"><span className="link">See the home <ArrowRight /></span></Link>

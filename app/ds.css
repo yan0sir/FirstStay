@@ -51,6 +51,12 @@
   .swing { transform-origin: 50% 0; transition: transform .9s cubic-bezier(.3, 1.9, .5, .9); }
   .group:hover .swing, .group:focus-visible .swing, .swing:hover { transform: rotate(var(--swing, -7deg)); }
 
+  /* Key card: a thumb-sized bite top and bottom, as in the welcome kit */
+  .key-card {
+    -webkit-mask: radial-gradient(circle at 50% 0, #0000 16px, #000 16.5px) 0 0 / 100% 51% no-repeat, radial-gradient(circle at 50% 100%, #0000 16px, #000 16.5px) 0 100% / 100% 51% no-repeat;
+    mask: radial-gradient(circle at 50% 0, #0000 16px, #000 16.5px) 0 0 / 100% 51% no-repeat, radial-gradient(circle at 50% 100%, #0000 16px, #000 16.5px) 0 100% / 100% 51% no-repeat;
+  }
+
   /* Bill: torn-off lower edge */
   .torn {
     -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / 14px 7px repeat-x, linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 6.5px) no-repeat;

@@ -1,21 +1,19 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { homes } from "@/lib/homes";
+import { useBooking, useStaySummary } from "../booking/booking";
+import { KeyCutter } from "../ds";
 import { StaySlip } from "./stay-slip";
 import { KeyReveal } from "../illustration";
 import { OvalPattern } from "../brand";
 import { SectionHead } from "../section-head";
 import { Reveal, SplitLines } from "../motion";
 
-const steps = [
-  { title: "Choose your dates", body: "Pick a home and dates here. Live prices and secure payment on the next step." },
-  { title: "Receive your key", body: "Check-in details, directions and our neighbourhood guide arrive before you land." },
-  { title: "Settle in", body: "Our team in Business Bay is on call day and night for anything you need." },
-];
-
-/** N° 07: the booking moment. The key illustration animates; booking controls sit right beside it. */
+/** The booking moment. Whatever the guest has chosen so far, anywhere on the page, is already cut into the key. */
 export function BookCta() {
-  const reduce = useReducedMotion();
+  const b = useBooking();
+  const { dates, nights } = useStaySummary();
+  const home = homes.find((h) => h.slug === b.home);
   return (
     <section id="book" data-booking-zone aria-labelledby="book-title" className="section-y relative scroll-mt-24 overflow-hidden bg-ivory">
       <OvalPattern className="text-velvet" opacity={0.035} />
@@ -31,25 +29,15 @@ export function BookCta() {
           </Reveal>
 
           <Reveal delay={0.2} className="mt-10"><StaySlip stacked /></Reveal>
-
-          <ol className="mt-12 grid gap-8 sm:grid-cols-3">
-            {steps.map((s, i) => (
-              <Reveal as="li" key={s.title} delay={0.1 * i}>
-                <motion.span
-                  className="block h-px origin-left bg-velvet"
-                  initial={reduce ? false : { scaleX: 0 }}
-                  whileInView={{ scaleX: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 1.2, delay: 0.3 + i * 0.2, ease: [0.22, 1, 0.36, 1] }}
-                />
-                <p className="mt-4 font-display text-sm italic text-palm-700">Step 0{i + 1}</p>
-                <h3 className="mt-1 font-display text-2xl font-medium">{s.title}</h3>
-                <p className="mt-2 text-[0.95rem]">{s.body}</p>
-              </Reveal>
-            ))}
-          </ol>
         </div>
       </div>
+      <Reveal className="container-x relative mt-16 md:mt-20">
+        <KeyCutter
+          cuts={[!!home, nights > 0, !!home && nights > 0]}
+          onStep={() => b.open()}
+          steps={[["Pick a home", home?.name ?? "Four to choose from"], ["Choose dates", dates || "Check-in is from 3 pm"], ["Check guests", `${b.guests} ${b.guests === 1 ? "guest" : "guests"}, then live prices`]]}
+        />
+      </Reveal>
     </section>
   );
 }
