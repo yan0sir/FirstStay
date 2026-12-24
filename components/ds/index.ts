@@ -7,7 +7,7 @@ export * from "./layouts-more";
 export * from "./controls";
 export { DoorHanger } from "./door-hanger";
 export * from "./keys";
-export { FrontDoor, KeyCutter, KeyWall } from "./keys-moving";
+export { KeyCutter, KeyWall } from "./keys-moving";
 export { KeyRack } from "./key-rack";
 
 export * from "./cards-desk";
@@ -16,3 +16,4 @@ export { TariffBoard } from "./tariff-board";
 export { BookingSlip } from "./booking-slip";
 export { Rail } from "./rail";
 export { Folders } from "./folders";
+export { KeyTicket, ReviewTicket, type TicketPaper } from "./key-tickets";

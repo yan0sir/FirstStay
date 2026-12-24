@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useState } from "react";
 import { homes, neighbourhoods } from "@/lib/homes";
 import { Vignette } from "../ds";
-import { SectionHead } from "../section-head";
 import { SplitLines } from "../motion";
 import { ArrowRight } from "../icons";
 
@@ -36,8 +35,7 @@ export function Places() {
   return (
     <section id="neighbourhoods" aria-labelledby="places-title" className="section-y scroll-mt-24 bg-timeless-200">
       <div className="container-x">
-        <SectionHead label="A sense of place" />
-        <SplitLines id="places-title" className="t-h2 mt-6" lines={["Three corners of the city.", <span key="b" className="italic-accent">Slide one open.</span>]} />
+        <SplitLines id="places-title" className="t-h2" lines={["Three corners of the city.", <span key="b" className="italic-accent">Slide one open.</span>]} />
         <ul className="mt-12 flex flex-col gap-7 lg:flex-row">
           {neighbourhoods.map((n, i) => {
             const box = boxes[n.slug], on = i === open;

@@ -95,6 +95,10 @@
   .container-x { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: 1.25rem; }
   @media (min-width: 768px) { .container-x { padding-inline: 2.5rem; } }
   @media (min-width: 1280px) { .container-x { padding-inline: 3.5rem; } }
+  /* The same margin, for full-width sections that line up with .container-x */
+  :root { --edge: 1.25rem; }
+  @media (min-width: 768px) { :root { --edge: 2.5rem; } }
+  @media (min-width: 1280px) { :root { --edge: max(3.5rem, calc((100vw - 1440px) / 2 + 3.5rem)); } }
   .section-y { padding-block: 5.5rem; }
   @media (min-width: 768px) { .section-y { padding-block: 8.5rem; } }
 

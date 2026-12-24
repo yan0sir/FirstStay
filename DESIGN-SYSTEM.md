@@ -59,13 +59,15 @@ Brand Palm #7B826C is for drawings and lines only: cream text on it is too faint
 | On to the next home | `NextHome` |
 | Loading, nothing found | `LoadingCard`, `EmptyState` |
 | Footer | `Directory` |
-| Show several homes playfully | `KeyWall`, or `FrontDoor` for up to three |
+| Show several homes playfully | `KeyWall`, or `KeyTicket` hung along a long key (home page) |
+| A guest review | `ReviewTicket`, two at most, staggered |
 | Booking progress | `KeyCutter` (three steps) |
 | Booking confirmed | `KeyFolder`, `KeyBunch` |
 | One number, hung up | `CapsuleFob` |
 | Section break | `KeyRule`, twice a page at most |
 | Lining and backgrounds | `KeyPaper` |
 | Ornament from the logo | `LogoKey`, `LogoPart` |
+| Hanging tags (`KeyTag`, `CapsuleFob`, `TagCard`) | One per page at most. Reach for a key or a ticket first |
 | New card shape | `Paper` + `Vignette` or `KeyTag` |
 
 Controls: `Button`, `BracketLink`, `Field`, `TagChoice`, `Check`, `Stepper`, `Pager`, `Question`, `Notice`.

@@ -3,8 +3,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Lockup, Monogram } from "@/components/brand";
 import {
-  Agreement, AmenityTile, AreaMap, Bill, BookingSlip, BracketLink, Button, CallingCard, CapsuleFob, Check, Directory, DoorHanger, DoubleLine, EmptyState, Envelope, Fact, Field, Folders, FrontDoor, GalleryWall, GuestBook, GuestLetter, HomeCard, Invitation, KeyBunch, KeyCutter, KeyFolder, KeyPaper, KeyRack, KeyRoute, KeyRule, KeySleeve,
-  KeyTag, KeyWall, LoadingCard, LogoKey, LogoPart, Mantel, Matchbox, MenuCard, NextHome, Notice, Overlap, Pager, Paper, PlaceLabel, PlaceStamp, Postcard, Question, Rail, Register, ScoreNote, Screen, ServiceCard, Spread, StampSheet, StayDates, Stepper, Tabletop, TagCard, TagChoice, TariffBoard, Ticket, Vignette,
+  Agreement, ReviewTicket, AmenityTile, AreaMap, Bill, BookingSlip, BracketLink, Button, CallingCard, CapsuleFob, Check, Directory, DoorHanger, DoubleLine, EmptyState, Envelope, Fact, Field, Folders, GalleryWall, GuestBook, GuestLetter, HomeCard, Invitation, KeyBunch, KeyCutter, KeyFolder, KeyPaper, KeyRack, KeyRoute, KeyRule, KeySleeve,
+  KeyTag, KeyTicket, KeyWall, LoadingCard, LogoKey, LogoPart, Mantel, Matchbox, MenuCard, NextHome, Notice, Overlap, Pager, Paper, PlaceLabel, PlaceStamp, Postcard, Question, Rail, Register, ScoreNote, Screen, ServiceCard, Spread, StampSheet, StayDates, Stepper, Tabletop, TagCard, TagChoice, TariffBoard, Ticket, Vignette,
 } from "@/components/ds";
 import { homes, neighbourhoods, reviews } from "@/lib/homes";
 import { nav as siteNav, site } from "@/lib/site";
@@ -255,9 +255,9 @@ export default function DesignSystemPage() {
               </Spec>
             </div>
             <div id="keys-wall"><Spec name="KeyWall, HomeKey" when="One key per home: the tower, the diamond, the sea and the sunrise. The teeth are always the logo's."><KeyWall homes={homes} /></Spec></div>
-            <div id="keys-doors">
-              <Spec name="FrontDoor" when="Up to three homes. Turn the key and the door opens on the photograph.">
-                <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-3"><FrontDoor home={royale2} /><FrontDoor home={bleu} tone="palm" defaultOpen /><FrontDoor home={creek} /></div>
+            <div id="keys-tickets">
+              <Spec name="KeyTicket, ReviewTicket" when="A home, or a guest's words, on a ticket with its key. The stub tears off to book.">
+                <div className="flex flex-wrap items-start gap-10"><KeyTicket home={bleu} /><KeyTicket home={royale2} paper="velvet" photo={150} /><div className="min-w-0 max-w-[720px] flex-1 basis-[300px]"><ReviewTicket quote={reviews[0].quote} name={reviews[0].name} date={reviews[0].date} home={royale2} /></div></div>
               </Spec>
             </div>
             <div id="keys-hang" className="grid gap-x-12 gap-y-20 xl:grid-cols-12">

@@ -6,7 +6,6 @@ import { KeyCutter } from "../ds";
 import { StaySlip } from "./stay-slip";
 import { KeyReveal } from "../illustration";
 import { OvalPattern } from "../brand";
-import { SectionHead } from "../section-head";
 import { Reveal, SplitLines } from "../motion";
 
 /** The booking moment. Whatever the guest has chosen so far, anywhere on the page, is already cut into the key. */
@@ -22,8 +21,7 @@ export function BookCta() {
           <KeyReveal className="mx-auto w-full max-w-[520px]" />
         </div>
         <div className="order-1 lg:order-2 lg:col-span-6 lg:col-start-7">
-          <SectionHead n={7} label="Book direct" />
-          <SplitLines id="book-title" className="t-h1 mt-8" lines={["Your key", <span key="b" className="italic-accent">is waiting.</span>]} />
+          <SplitLines id="book-title" className="t-h1" lines={["Your key", <span key="b" className="italic-accent">is waiting.</span>]} />
           <Reveal delay={0.1}>
             <p className="t-body-lg mt-6 max-w-md">Book directly with the team that hosts you, and we&rsquo;ll have everything ready when you arrive.</p>
           </Reveal>

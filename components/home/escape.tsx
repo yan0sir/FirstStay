@@ -59,7 +59,7 @@ export function Escape() {
           </div>
         </motion.div>
 
-        <motion.div style={{ opacity: card, y: cardY }} onFocus={reveal} className="absolute inset-x-4 bottom-5 motion-reduce:!transform-none motion-reduce:!opacity-100 md:inset-x-auto md:bottom-12 md:left-10 md:w-[470px] lg:left-[max(3.5rem,calc((100vw-1440px)/2+3.5rem))]">
+        <motion.div style={{ opacity: card, y: cardY }} onFocus={reveal} className="absolute inset-x-4 bottom-5 motion-reduce:!transform-none motion-reduce:!opacity-100 md:inset-x-auto md:bottom-12 md:left-[var(--edge)] md:w-[470px]">
           <div aria-hidden className="notch absolute inset-0 bg-ivory" />
           <DoubleLine className="text-velvet/60" />
           <div className="relative px-9 py-10 md:px-12 md:py-12">

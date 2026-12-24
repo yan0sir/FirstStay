@@ -6,9 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { averageRating, homes, reviews } from "@/lib/homes";
 import { faqs } from "@/lib/faq";
 import { site, whatsappWith } from "@/lib/site";
-import { SectionHead } from "../section-head";
-import { HangingRail } from "./hanging-rail";
-import { Agreement, GuestBook } from "../ds";
+import { Agreement, ReviewTicket } from "../ds";
 import { Parallax, Reveal, SplitLines } from "../motion";
 import { ArrowUpRight, Plus } from "../icons";
 
@@ -29,23 +27,21 @@ function CountUp({ to, decimals = 0, className = "" }: { to: number; decimals?: 
 
 /* ------------------------------------------------------------------ */
 
+/** Two tickets handed back at the desk, staggered across the page. */
 export function Reviews() {
-  const [left, right] = reviews.map((r) => ({ ...r, home: homes.find((h) => h.slug === r.home)?.name ?? "" }));
+  const [first, second] = reviews.map((r) => ({ ...r, home: homes.find((h) => h.slug === r.home)! }));
   return (
-    <section id="reviews" aria-labelledby="reviews-title" className="scroll-mt-24 pb-[5.5rem] md:pb-[8.5rem]">
-      <HangingRail />
-      <div className="container-x mt-20 md:mt-28">
-        <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-8">
-          <div>
-            <SectionHead label="Guests say" />
-            <SplitLines id="reviews-title" className="t-h2 mt-6" lines={["Signed", <span key="b" className="italic-accent">in the guest book.</span>]} />
-          </div>
-          <Reveal className="flex items-end gap-4">
-            <CountUp to={averageRating} decimals={1} className="font-display text-[clamp(4.5rem,3rem+5vw,7.5rem)] font-medium leading-[0.8] text-velvet" />
-            <span className="pb-1 text-[0.95rem]">average guest rating out of 10,<br />from our booking platform</span>
-          </Reveal>
+    <section id="reviews" aria-labelledby="reviews-title" className="section-y scroll-mt-24">
+      <div className="container-x grid gap-y-12 lg:grid-cols-12 lg:gap-y-0">
+        <div className="lg:col-span-4 lg:pt-10">
+          <SplitLines id="reviews-title" className="t-h2" lines={["Keys returned,", <span key="b" className="italic-accent">kind words left.</span>]} />
         </div>
-        <Reveal className="mt-12"><GuestBook left={left} right={right} /></Reveal>
+        <Reveal className="lg:col-span-8 lg:rotate-[1.2deg]"><ReviewTicket {...first} paper="velvet" /></Reveal>
+        <Reveal className="relative z-10 lg:col-span-8 lg:-mt-8 lg:-rotate-[1.4deg]"><ReviewTicket {...second} paper="palm" /></Reveal>
+        <Reveal className="flex items-end gap-4 lg:col-span-4 lg:flex-col lg:items-start lg:justify-end lg:pl-10">
+          <CountUp to={averageRating} decimals={1} className="lining font-display text-[clamp(4.5rem,3rem+5vw,7.5rem)] font-medium leading-[0.8] text-velvet" />
+          <span className="pb-1 text-[0.95rem]">average guest rating out of 10,<br />from our booking platform</span>
+        </Reveal>
       </div>
     </section>
   );
@@ -58,8 +54,7 @@ export function Owners() {
     <section id="owners" aria-labelledby="owners-title" className="section-y scroll-mt-24 bg-timeless-200">
       <div className="container-x grid items-center gap-14 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <SectionHead label="For property owners" />
-          <SplitLines id="owners-title" className="t-h2 mt-6" lines={["Own a home in Dubai?", <span key="b" className="italic-accent">Leave us a key.</span>]} />
+          <SplitLines id="owners-title" className="t-h2" lines={["Own a home in Dubai?", <span key="b" className="italic-accent">Leave us a key.</span>]} />
           <Reveal delay={0.1}>
             <p className="t-body-lg mt-7 max-w-lg">
               We manage short-stay homes the way we run our own: properly furnished, carefully priced and kept spotless. In our experience, short lets can earn 20&ndash;40% more than a 12-month tenancy.
@@ -92,8 +87,7 @@ export function Faq() {
     <section id="faq" aria-labelledby="faq-title" className="section-y scroll-mt-24 bg-ivory">
       <div className="container-x grid gap-12 lg:grid-cols-12">
         <div className="lg:col-span-4">
-          <SectionHead n={9} label="Good to know" />
-          <SplitLines id="faq-title" className="t-h2 mt-6" lines={["Questions,", <span key="b" className="italic-accent">answered.</span>]} />
+          <SplitLines id="faq-title" className="t-h2" lines={["Questions,", <span key="b" className="italic-accent">answered.</span>]} />
           <Reveal delay={0.15}>
             <p className="mt-6 max-w-xs">Something else? <a className="link" href={site.whatsapp} target="_blank" rel="noopener">WhatsApp us</a> and we&rsquo;ll reply quickly.</p>
           </Reveal>
@@ -154,8 +148,7 @@ export function Invitation() {
       </Parallax>
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(40,12,18,.08)_0%,rgba(40,12,18,.58)_45%,rgba(40,12,18,.72)_100%)] md:bg-[linear-gradient(90deg,rgba(40,12,18,.78)_0%,rgba(40,12,18,.55)_38%,rgba(40,12,18,0)_72%)]" />
       <div className="container-x relative flex min-h-[92svh] flex-col justify-end py-20 md:py-28">
-        <SectionHead n={10} label="Day or night" light />
-        <SplitLines id="contact-title" className="t-h1 mt-6 max-w-4xl text-timeless" lines={["Landing late?", <span key="b" className="italic-accent">We&rsquo;re up.</span>]} />
+        <SplitLines id="contact-title" className="t-h1 max-w-4xl text-timeless" lines={["Landing late?", <span key="b" className="italic-accent">We&rsquo;re up.</span>]} />
         <Reveal delay={0.2}>
           <p className="t-body-lg mt-7 max-w-xl text-timeless/90">
             Our team in Business Bay is on call around the clock: directions from the airport, an early check-in, or somewhere good for dinner tonight.

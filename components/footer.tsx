@@ -14,7 +14,6 @@ export function Footer() {
       {/* Room at the foot on phones for the floating booking button */}
       <footer className="bg-velvet max-md:pb-20">
         <Directory
-          tag={<><span className="font-display text-[1.25rem] italic leading-tight">Guest line</span><span className="mt-1.5 text-[0.8rem] leading-tight">day and night</span></>}
           columns={[
             { title: "Homes", links: homes.map((h) => ({ label: h.name, href: `/stays/${h.slug}` })) },
             { title: "The house", links: nav.slice(1, 6) },

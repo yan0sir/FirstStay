@@ -81,8 +81,8 @@ export function AreaMap({ pins, children }: { pins: Pin[]; children: ReactNode }
 }
 
 type DirectoryLink = { label: string; href: string };
-/** Site footer as the directory in a hotel lobby. The guest-line key hangs from its top edge. */
-export function Directory({ columns, tag, foot }: { columns: { title: string; links: DirectoryLink[] }[]; tag: ReactNode; foot: ReactNode }) {
+/** Site footer as the directory in a hotel lobby. An optional tag hangs from its top edge. */
+export function Directory({ columns, tag, foot }: { columns: { title: string; links: DirectoryLink[] }[]; tag?: ReactNode; foot: ReactNode }) {
   const row = "flex min-h-12 items-center transition-[padding] duration-500 ease-[var(--ease-soft)] hover:pl-2";
   const link = (l: DirectoryLink) =>
     l.href.startsWith("/") ? <Link href={l.href} className={row}>{l.label}</Link>
@@ -90,7 +90,7 @@ export function Directory({ columns, tag, foot }: { columns: { title: string; li
   return (
     <div className="group on-dark relative bg-velvet text-timeless">
       <div className="container-x relative pb-8 pt-14 md:pt-16">
-        <KeyTag tone="ivory" cord={40} className="absolute! -top-8 right-5 md:right-16">{tag}</KeyTag>
+        {tag && <KeyTag tone="ivory" cord={40} className="absolute! -top-8 right-5 md:right-16">{tag}</KeyTag>}
         <Lockup tone="light" />
         <div className={`mt-16 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:mt-20 ${columns.length > 3 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
           {columns.map((c) => (

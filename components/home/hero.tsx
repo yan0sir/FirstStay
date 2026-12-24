@@ -6,7 +6,7 @@ import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { useEffect, useState } from "react";
 import { homes } from "@/lib/homes";
 import { useBooking } from "../booking/booking";
-import { KeyTag } from "../ds";
+import { HomeKey } from "../ds";
 import { introDelay, SplitLines } from "../motion";
 import { ArrowRight } from "../icons";
 import { BookingBar } from "./booking-bar";
@@ -21,17 +21,14 @@ const views: Record<string, { src: string; alt: string }> = {
 const ease = [0.22, 1, 0.36, 1] as const;
 
 /**
- * Pick a key. Four keys hang in front of the view; pulling or pressing one opens that home's photograph
- * and fills in the booking slip, and the key ring further down turns to the same home.
+ * Pick a key. Four keys lie in the slots of a lock plate; pressing one slides it in, turns it, and that home's
+ * photograph opens on the other side. The same choice fills in the booking slip and moves the big key below.
  */
 export function Hero() {
   const b = useBooking();
   const [delay, setDelay] = useState(0.2);
-  const [mouse, setMouse] = useState(false);
   useEffect(() => {
     setDelay(introDelay() + 0.15);
-    // Pulling is for a mouse; on touch it would fight with scrolling, so there a tap does it
-    setMouse(matchMedia("(pointer: fine)").matches);
   }, []);
   const at = Math.max(0, homes.findIndex((h) => h.slug === b.home));
   const h = homes[at];
@@ -40,7 +37,7 @@ export function Hero() {
     <MotionConfig reducedMotion="user">
       <section id="top" aria-label="Welcome" className="relative bg-timeless pt-[72px] md:pt-[84px]">
         <div className="grid lg:h-[calc(100svh-126px)] lg:min-h-[600px] lg:grid-cols-[5fr_7fr]">
-          <div className="flex flex-col justify-center gap-6 px-5 pb-9 pt-9 md:px-10 lg:gap-9 lg:pb-[84px] lg:pl-[max(3.5rem,calc((100vw-1440px)/2+3.5rem))] lg:pr-10">
+          <div className="flex flex-col justify-center gap-7 py-9 pl-[var(--edge)] lg:gap-[4.5svh] lg:pb-[70px] lg:pt-6">
             <SplitLines
               as="h1"
               inView={false}
@@ -49,20 +46,42 @@ export function Hero() {
               lines={["Your key", <span key="b"><span className="italic-accent">to</span> Dubai.</span>]}
             />
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: delay + 0.5 }}>
-              <p className="t-body-lg max-w-[34ch]">Four keys, four homes. {mouse ? "Pull" : "Tap"} one to see where it takes you.</p>
-              <div className="mt-6 hidden border-t border-line-strong pt-5 lg:block">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.div key={h.slug} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3 }}>
-                    <p className="font-display text-[1.7rem] font-medium italic leading-tight text-velvet">{h.name}</p>
-                    <p className="lining mt-1">{h.neighbourhood}, from AED {h.fromAed.toLocaleString("en-AE")} a night</p>
-                    <Link href={`/stays/${h.slug}`} className="mt-2 inline-flex min-h-11 items-center"><span className="link">Step inside <ArrowRight /></span></Link>
-                  </motion.div>
-                </AnimatePresence>
+              <p className="t-body-lg max-w-[34ch] pr-5">Four keys, four homes. Turn one to see where it takes you.</p>
+              <div className="relative mt-6">
+                <ul aria-label="Pick a key" className="-ml-3 overflow-hidden pr-[22px] [--h:58px] lg:[--h:clamp(50px,8svh,74px)]">
+                  {homes.map((x, i) => {
+                    const on = i === at;
+                    return (
+                      <li key={x.slug} className="border-t border-line-strong last:border-b">
+                        <button type="button" aria-pressed={on} aria-label={`${x.name}, ${x.neighbourhood}`} onClick={() => b.setStay({ home: x.slug })} className="group flex w-full items-center justify-between gap-3 py-1.5 pl-3 text-left focus-visible:-outline-offset-2">
+                          <span className="min-w-0">
+                            <span className={`block font-display text-[1.45rem] font-medium leading-tight transition-colors duration-300 ${on ? "italic text-velvet" : "text-leather group-hover:text-velvet"}`}>{x.name.split(" ").slice(0, 2).join(" ")}</span>
+                            <span className="block text-[0.95rem] leading-tight">{x.bedrooms === 1 ? "1 bedroom" : `${x.bedrooms} bedrooms`}</span>
+                          </span>
+                          {/* The key, on its side: in, then round */}
+                          <motion.span
+                            aria-hidden
+                            className={`relative block h-[var(--h)] w-[calc(var(--h)*2.94)] shrink-0 transition-colors duration-500 ${on ? "text-velvet" : "text-palm-700"}`}
+                            initial={{ x: "-60%", rotateX: 0 }}
+                            animate={{ x: on ? "20%" : "-14%", rotateX: on ? 360 : 0 }}
+                            transition={{ x: { type: "spring", stiffness: 120, damping: 17 }, rotateX: { duration: 0.7, delay: on ? 0.3 : 0, ease: [0.5, 0, 0.2, 1] } }}
+                          >
+                            <HomeKey home={x} className="absolute left-1/2 top-1/2 h-[calc(var(--h)*2.94)] w-[var(--h)] max-w-none -translate-x-1/2 -translate-y-1/2 -rotate-90 transition-[margin] duration-500 group-hover:ml-1.5" />
+                          </motion.span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {/* The lock plate the keys go into, on the edge of the view */}
+                <div aria-hidden className="absolute inset-y-0 right-0 flex w-[22px] flex-col justify-around bg-velvet">
+                  {homes.map((x, i) => <span key={x.slug} className={`mx-auto size-[7px] rotate-45 transition-colors duration-500 ${i === at ? "bg-timeless" : "bg-timeless/35"}`} />)}
+                </div>
               </div>
             </motion.div>
           </div>
 
-          <div className="relative h-[62svh] min-h-[440px] overflow-hidden bg-timeless-300 lg:h-auto">
+          <div className="relative h-[52svh] min-h-[360px] overflow-hidden bg-timeless-300 lg:h-auto">
             <AnimatePresence initial={false}>
               <motion.div
                 key={h.slug}
@@ -77,38 +96,8 @@ export function Hero() {
               </motion.div>
             </AnimatePresence>
 
-            {/* The rail and its keys */}
-            <div aria-hidden className="absolute inset-x-0 top-5 z-20 h-[7px] border-y border-velvet bg-ivory" />
-            <ul aria-label="Pick a key" className="absolute inset-x-0 bottom-0 top-[25px] z-10 flex justify-around overflow-hidden px-1 md:px-[8%]">
-              {homes.map((x, i) => {
-                const on = i === at;
-                return (
-                  <li key={x.slug} className="pointer-events-none flex w-[92px] justify-center md:w-[104px]">
-                    <motion.button
-                      type="button"
-                      aria-pressed={on}
-                      aria-label={`${x.name}, ${x.neighbourhood}`}
-                      onClick={() => b.setStay({ home: x.slug })}
-                      drag={mouse ? "y" : false}
-                      dragConstraints={{ top: 0, bottom: 0 }}
-                      dragElastic={{ top: 0, bottom: 0.45 }}
-                      onDragEnd={(_, d) => { if (d.offset.y > 30) b.setStay({ home: x.slug }); }}
-                      className={`group pointer-events-auto h-fit origin-top select-none max-md:scale-[.86] ${mouse ? "cursor-grab active:cursor-grabbing" : ""}`}
-                      initial={{ marginTop: -340 }}
-                      animate={{ marginTop: on ? -44 : -118 + (i % 2) * 22 }}
-                      transition={{ type: "spring", stiffness: 90, damping: 9, delay: 0 }}
-                    >
-                      <KeyTag tone={on ? "ivory" : "velvet"} cord={170}>
-                        <span className="font-display text-[1.12rem] font-medium leading-[1.05]">{x.name.split(" ").slice(0, 2).join(" ")}</span>
-                        <span className="mt-1.5 text-[0.85rem] leading-none">{x.bedrooms === 1 ? "1 bedroom" : `${x.bedrooms} bedrooms`}</span>
-                      </KeyTag>
-                    </motion.button>
-                  </li>
-                );
-              })}
-            </ul>
-            {/* Phones: which home the key opened */}
-            <Link href={`/stays/${h.slug}`} className="absolute inset-x-4 bottom-4 z-20 flex min-h-16 items-center justify-between gap-4 bg-ivory px-5 py-3 lg:hidden">
+            {/* Which home the key opened */}
+            <Link href={`/stays/${h.slug}`} className="absolute inset-x-4 bottom-4 z-20 flex min-h-16 items-center justify-between gap-8 bg-ivory px-5 py-3 md:bottom-[66px] lg:left-auto lg:right-10">
               <span><span className="block font-display text-[1.35rem] font-medium italic leading-tight text-velvet">{h.name}</span><span className="lining text-[0.95rem]">from AED {h.fromAed.toLocaleString("en-AE")} a night</span></span>
               <ArrowRight className="size-5 shrink-0 text-velvet" />
             </Link>
